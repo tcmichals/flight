@@ -26,6 +26,8 @@ repo sync -c
 
 cmake --workflow --preset sitl                     # configure, build and test INAV SITL with this workspace's AbstractX
 
+ctest --preset fpga                                # abstractx-fpga in simulation; needs OSS CAD Suite and uv
+
 cmake --build build/sitl --target flight-status    # the checked-out commits
 cmake --build build/sitl --target flight-spectrace # AbstractX's SpecTrace checks on this repo
 cmake --build build/sitl --target flight-matrix    # requirement -> code -> skills

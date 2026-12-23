@@ -76,7 +76,7 @@
 ### `[SPEC-FLIGHT-08]` abstractx-fpga Is the FPGA Path; Small Boards Carry No PIO Tile
 * **Requirement**: `abstractx-fpga` is the single source of truth for FPGA RTL, IP blocks and their register maps.
   * Transports differ by target: Tang Nano 9K/20K uses 5-wire Dual-SPI (`asp_spi_frontend`); QMTECH Zynq-7020 uses AXI4-Lite (`asp_axi_lite_bridge`).
-  * The SBC boards (Cubie A5E, Cubie A7A) use a Pico 2 as their I/O companion first; a Tang board on the same link stays an option ([SPEC-FLIGHT-11]).
+  * The Cubie A7Z ([SPEC-FLIGHT-13]) uses a Tang Primer 25K with `asp_spi_frontend` for motors and RC. Any other SBC may use a Pico 2 on the same link ([SPEC-FLIGHT-11]).
   * Both transports unpack into standard 64-byte TLPs over internal AXI-Stream into `asp_router`, driving `asp_wishbone_master` to access custom IP sockets (sys_regs, IMU DMA, DShot, PWM, UART, NeoPixel).
   * Small boards carry no PIO tile. On the RP2350, DShot and RC use `pio2` programs on the chip's own PIO. `inav` issues the same TLPs either way.
 * **Why**: owner's decision, 2026-11-07, confirmed 2026-11-08. Measured in `abstractx-fpga` [SPEC-FAB-02]: the whole custom design is 3,202 logic cells on the 9K; a PIO tile alone is 11,436 at 8 pins (does not fit the 9K) and 13,071 at 16 pins on the 20K.
@@ -85,8 +85,8 @@
 * **Not implemented yet**: `AbstractX/rtl` and `AbstractX/hw` still hold an all-PIO design, and AbstractX's rules and specs ([SPEC-ZYNQ-07], `AGENTS.md` section 11) still describe it (`TODO.md`). The PIO tile on Zynq is undecided.
 
 ### `[SPEC-FLIGHT-09]` Radxa Cubie A5E Heterogeneous Compute Architecture
-* **Requirement**: The Radxa Cubie A5E (Allwinner A527/T527 octa-core Cortex-A55 + XuanTie E906 RISC-V co-processor) is the primary SBC flight platform.
-  * **Under evaluation (2026-11-13)**: a Cubie A7Z is to be tried as the SBC target, because the A5E's T527 runs too hot; a heat sink for the A5E is being worked out. Until decided, the A5E text below stands.
+* **Requirement**: The Radxa Cubie A5E (Allwinner A527/T527 octa-core Cortex-A55 + XuanTie E906 RISC-V co-processor) was the first SBC flight platform.
+  * **Replaced (owner, 2026-12-21 and 2026-12-23)** by the Cubie A7Z, [SPEC-FLIGHT-13]: the A5E's T527 runs too hot. The text below describes the A5E and stays for its bench work.
   * **Under evaluation (2026-11-13)**: a Raspberry Pi Zero 2 W as the SBC. It has no co-processor: Linux on the Pi reads the IMU (SPI), I2C and serial and runs the flight code, and also encodes video to the SD card. The Pico 2 companion ([SPEC-FLIGHT-11]) does DShot, LEDs and RC decode. Precedent (owner): ArduPilot ran on a Pi Zero with the PXFmini.
   * **Compute Partitioning**:
     1. **PREEMPT_RT Linux Host (Cortex-A55)**:
@@ -118,8 +118,9 @@
 * **Verified by**: `host-tests` (`SitlLinkPluginTest` in `inav`)
 * **Implementation Target**: `inav/src/target/sitl/sitl_main.cpp`, `inav/tools/studio_plugin/inav_plugin.py`
 
-### `[SPEC-FLIGHT-11]` The SBC I/O Companion Is a Pico 2 First
-* **Requirement**: on the Radxa Cubie A5E ([SPEC-FLIGHT-09]), Cubie A7A, Cubie A7Z and Raspberry Pi Zero 2 W, the motor and RC I/O companion is a Pico 2 or Pico 2 W (RP2350). Wi-Fi is not used.
+### `[SPEC-FLIGHT-11]` A Pico 2 Is the I/O Companion Where There Is No FPGA
+* **Changed (owner, 2026-12-23)**: the Cubie A7Z uses `abstractx-fpga` instead ([SPEC-FLIGHT-13]).
+* **Requirement**: on the Radxa Cubie A5E ([SPEC-FLIGHT-09]), Cubie A7A and Raspberry Pi Zero 2 W, the motor and RC I/O companion is a Pico 2 or Pico 2 W (RP2350). Wi-Fi is not used.
   * It does four jobs, on the RP2350's own PIO from `pio2` programs, as on the Pico flight target ([SPEC-FLIGHT-08]):
     1. DShot motor outputs.
     2. ESC serial passthrough on the same motor pins, for ESC configuration and firmware update; only while disarmed.
@@ -136,7 +137,7 @@
     5. TLP channels separate registers, serial and events; tags match replies to requests.
     6. ESC serial is buffered both ways; the status reports bytes waiting and free space.
     7. The companion stops the motors (DShot 0) and refuses passthrough when no exchange with a good CRC arrives within a timeout.
-  * A Tang Nano 9K or 20K running `abstractx-fpga` stays a supported companion behind the same link and TLPs; it is not the first one built.
+  * A Tang board running `abstractx-fpga` is the other companion behind the same link and TLPs.
 * **Why**: owner's decision, 2026-11-13: faster to start and cheaper. The RP2350 runs `pio2` programs natively, so there is no synthesis step, and the board is already on the bench (a Pico 2 W, the same one used for IMU testing).
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml` (once `abstractx-pico2-offload` exists)
@@ -154,3 +155,26 @@
 * **Not implemented yet**: no workspace target runs the SpecTrace checks with `--root` for each project. Measured 2026-11-13 at the pinned commits with AbstractX `12e7800`:
   * `pio2`: drift in 23 requirements, 2 unbacked `@verifies`, 0 BROKEN.
   * `abstractx-fpga`: drift in 1 requirement, 3 unbacked `@verifies`, 2 BROKEN (`[SPEC-TN20K-01]`, `[SPEC-TN20K-02]` name `fpga-build`, which it has no skill for).
+
+### `[SPEC-FLIGHT-13]` The Cubie A7Z Is the Current Flight Target, with abstractx-fpga
+* **Requirement**: work goes to the Radxa Cubie A7Z v2 (Allwinner A733) first:
+  | Part | Job |
+  | :--- | :--- |
+  | Linux, Cortex-A76 and A55 | Flight code (`inav`) |
+  | XuanTie E902 | IMU, GPS, compass and the FPGA link: AbstractX's `allwinner_e902` target with inav's chip drivers. No flight math: it has no floating point unit |
+  | Tang Primer 25K with `abstractx-fpga` | DShot motor outputs and RC input, over SPI2 (5-wire Dual-SPI with `INT_REQ`) |
+* **Requirement (motors stop by themselves)**: the FPGA sends DShot 0 when no valid motor command arrives within a timeout, whatever Linux or the E902 does. No ESC is connected before a test shows this.
+* **Requirement (later targets)**: ESP32, Pico (RP2350) and QMTECH Zynq-7020 stay targets. Flight code sees TLPs only, so moving to one of them changes the target and the transport, not `inav`'s flight code.
+* **Why**: owner's decisions, 2026-12-21 (A7Z replaces the A5E, which runs too hot) and 2026-12-23 (`abstractx-fpga` is its motor and RC path; ESP32, Pico and QMTECH are the goal after it).
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `default.xml`
+* **State (2026-12-23)**: `abstractx-fpga` builds a Primer 25K bitstream (`hw/primer25k`) and has the motor timeout, 20 ms (`[SPEC-FAB-11]` there, owner to confirm). Tested in simulation only; no FPGA is connected yet.
+* **Not implemented yet**: a pin for `INT_REQ` on the A7Z header; use of the FPGA in inav's E902 program; motor output, arming and failsafe in inav's Linux program. On the A7Z, AbstractX's E902 bring-up program has run; inav has not.
+
+### `[SPEC-FLIGHT-14]` The FPGA Simulation Is Part of the Tested Set
+* **Requirement**: `ctest --preset fpga` runs `abstractx-fpga`'s own tests from this workspace: the whole design under Verilator over SPI and AXI, and every registered cocotb block test, one ctest entry each. It must pass before the `abstractx-fpga` pin moves, and before a pin of a project that changes the FPGA link moves.
+  Without OSS CAD Suite or `uv` the tests are listed as disabled, never as passed.
+* **Why**: `abstractx-fpga` was pinned but no command here ran its tests, so a pin said nothing about it (2026-12-23).
+* **Verified by**: `cocotb-regression`
+* **Implementation Target**: `CMakeLists.txt`, `CMakePresets.json`
+* **Not implemented yet**: a test that joins AbstractX's E902 SPI driver to the RTL (`TODO.md`).

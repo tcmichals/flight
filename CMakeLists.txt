@@ -22,6 +22,28 @@ add_subdirectory(AbstractX)
 add_compile_definitions(ABSTRACTX_NO_TASK_ALIASES)
 add_subdirectory(inav)
 
+# @impl [SPEC-FLIGHT-14] docs/SPECIFICATION.md: abstractx-fpga's own tests, run with: ctest --preset fpga
+set(FPGA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/abstractx-fpga")
+set(OSS_CAD_SUITE "$ENV{HOME}/.tools/oss-cad-suite" CACHE PATH "OSS CAD Suite (Verilator, Icarus Verilog, cocotb)")
+find_program(UV_EXECUTABLE uv HINTS "$ENV{HOME}/.local/bin")
+if(EXISTS "${OSS_CAD_SUITE}/environment" AND UV_EXECUTABLE)
+    set(FPGA_TESTS_DISABLED FALSE)
+else()
+    set(FPGA_TESTS_DISABLED TRUE)
+    message(WARNING "FPGA tests disabled: OSS CAD Suite (${OSS_CAD_SUITE}) or uv not found")
+endif()
+function(add_fpga_test name command)
+    add_test(NAME ${name} COMMAND bash -c "source '${OSS_CAD_SUITE}/environment' && ${command}")
+    set_tests_properties(${name} PROPERTIES WORKING_DIRECTORY "${FPGA_DIR}" LABELS fpga DISABLED ${FPGA_TESTS_DISABLED})
+endfunction()
+add_fpga_test(fpga-design "'${UV_EXECUTABLE}' run pytest -q")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${FPGA_DIR}/sim/CMakeLists.txt")
+file(STRINGS "${FPGA_DIR}/sim/CMakeLists.txt" FPGA_COCOTB REGEX "^ *add_cocotb_test\\(")
+foreach(line IN LISTS FPGA_COCOTB)
+    string(REGEX REPLACE "^ *add_cocotb_test\\( *([^ ]+).*" "\\1" name "${line}")
+    add_fpga_test(fpga-${name} "python3 -B tools/run_cocotb.py --only '${name}'")
+endforeach()
+
 # @impl [SPEC-FLIGHT-06] docs/SPECIFICATION.md: AbstractX's tools, run from its checkout with --root, not copied.
 set(FLIGHT_SPECTRACE "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectrace_matrix.py"
     --root "${CMAKE_CURRENT_SOURCE_DIR}/flight")

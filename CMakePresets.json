@@ -20,7 +20,16 @@
       "name": "sitl",
       "configurePreset": "sitl",
       "output": { "outputOnFailure": true },
+      "filter": { "exclude": { "label": "fpga" } },
       "execution": { "timeout": 300 }
+    },
+    {
+      "name": "fpga",
+      "displayName": "abstractx-fpga simulation",
+      "configurePreset": "sitl",
+      "output": { "outputOnFailure": true },
+      "filter": { "include": { "label": "fpga" } },
+      "execution": { "timeout": 300, "jobs": 4, "noTestsAction": "error" }
     }
   ],
   "workflowPresets": [
