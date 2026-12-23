@@ -20,7 +20,7 @@
            revision="0ba5b36da69eadbafe48c2c7a7ad097ffff3105b"/>
   <!-- No sync-s: it pulls MicroPython's submodules recursively (1.8 GB). CMakeLists.txt fetches what a build needs. -->
   <project name="AbstractX" path="AbstractX" upstream="main"
-           revision="24e66895cb8399c0d796c9657e4777789e80e733"/>
+           revision="2c3994c68f4880da76b394fe052db794ce83198c"/>
   <project name="abstractx-fpga" path="abstractx-fpga" upstream="main"
            revision="ef10493c1eaf7d038c3327f8d77ba0f490bc922c"/>
   <!-- AbstractX rtl/pio commit with isolation fixes -->
