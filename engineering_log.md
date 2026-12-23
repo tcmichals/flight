@@ -76,3 +76,10 @@
 * **Which check should have caught it**: none. `flight-isolation` checks that pins are commits on the remote, not which branch they come from or whether a project names another inside its code.
 * **Fix**: AbstractX `c1c63a3` adds a generic switch, `ABSTRACTX_NO_TASK_ALIASES` ([SPEC-ARCH-17]); `CMakeLists.txt` sets it for INAV ([SPEC-FLIGHT-03]); the pin moves to AbstractX `main` ([SPEC-FLIGHT-02]). The register-map half of `12e7800` (`include/pcie_bar_map.hpp`, aligned with abstractx-fpga's cores) was not taken: nothing uses it, and its `PwmBase` 0x40000300 equals `BaroBase`. It stays on `flight-integration` for the owner to decide (`TODO.md`).
 * **Not checked**: no check yet that the AbstractX pin is on `main`.
+
+## 2026-12-23: The development PC ran out of memory during a build
+
+* **Category**: `process-gap`
+* **Seen**: at 15:29 the kernel killed a browser process and then the Claude session. Work not committed survived; the session's temporary files did not.
+* **Cause**: about 110 compiler processes at once, 7 GB on a 10 GB PC. The last build command found asked for 10 jobs, so the high count is not explained.
+* **Rule until then**: few build jobs, inside a memory limit (`systemd-run --user --scope -p MemoryMax=6G`).
