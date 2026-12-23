@@ -18,6 +18,9 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 - [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
 - [x] GPS: u-blox 8 at 8 Hz, none lost (2026-12-23); UART4 receives by interrupt, [SPEC-E902-HAL-02].
 - [ ] E902 memory: 7,360 of 131,072 bytes free. Measure the real stack use; the profiler buffers (12 KB) are the first candidate, kept for now (owner, 2026-12-23).
+- [x] Linux against the E902 on the same IMU (2026-12-23, AbstractX `engineering_log.md`, `apps/imu_latency_app`): the E902 missed nothing up to 8 kHz; Linux alone is about 50 us faster but misses samples at 8 kHz under load. E902 CPU use at 1 kHz since cut from 18 % to 12 %.
+- [ ] Flight setup on the A7Z: CPU governor `performance` and one core kept for the flight loop. The default governor causes 1 to 2 ms stalls.
+- [ ] IMU and loop rate: INAV reads the gyro at 4 kHz and runs its loop at 2 kHz; `inav_e902` runs at 1 kHz. Owner to decide.
 - [ ] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL (no FPGA is connected yet).
 - [ ] Start the E902 after boot without a manual step.
 
