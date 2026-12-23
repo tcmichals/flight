@@ -17,7 +17,7 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 ## Cubie A7Z (the current target, [SPEC-FLIGHT-13])
 - [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
 - [x] GPS: u-blox 8 at 8 Hz, none lost (2026-12-23); UART4 receives by interrupt, [SPEC-E902-HAL-02].
-- [ ] E902 memory: 7,360 of 131,072 bytes free. Measure the real stack use; the 8 KB trace timeline buffer is the first candidate to shrink.
+- [ ] E902 memory: 7,360 of 131,072 bytes free. Measure the real stack use; the profiler buffers (12 KB) are the first candidate, kept for now (owner, 2026-12-23).
 - [ ] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL (no FPGA is connected yet).
 - [ ] Start the E902 after boot without a manual step.
 
@@ -61,6 +61,7 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 - [ ] Try the Cubie A7Z as the SBC target ([SPEC-FLIGHT-09], 2026-11-13): the A5E's T527 runs too hot. Record board temperatures (idle, under the flight load) for both, with and without a heat sink, in `engineering_log.md`.
 - [ ] Update `inav/docs/ARCHITECTURE.md` and `AbstractX/docs/tier3_targets/bsp/E906_COPROCESSOR_ARCHITECTURE.md`: the A5E companion is a Pico 2, not a Gowin FPGA.
 - [ ] ESP32-P4 and HITL: check what exists.
+- [ ] ESP32-P4: measure flight loop delay while it records video, before choosing it for both jobs (test in AbstractX's ESP32-P4 Waveshare document, section 7).
 - [ ] Connect AbstractX C++ TLP transport to `abstractx-fpga` Verilator simulation:
   - Architecture clarified: Two edge transports depending on deployment target (Tang FPGA is 5-wire Dual-SPI; QMTECH Zynq-7020 is AXI4-Lite). Both unpack to 64-byte TLPs over internal AXI-Stream into `asp_router`, driving `asp_wishbone_master` for peripheral IP blocks.
   - [x] Verified in `abstractx-fpga` pytest suite under Verilator (17/17 tests pass for both `spi_fabric` and `axi_fabric`).
