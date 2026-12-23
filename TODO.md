@@ -14,6 +14,13 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 5. **Interactive SITL Joystick**:
    - Add USB Gamepad / RC Radio Joystick polling to AbstractX Studio (`inav_plugin.py`).
 
+## Cubie A7Z (the current target, [SPEC-FLIGHT-13])
+- [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
+- [ ] GPS: `inav_e902` finds the u-blox 8, but its setup sequence fails and restarts; no position samples.
+- [ ] E902 memory: 7,360 of 131,072 bytes free. Measure the real stack use; the 8 KB trace timeline buffer is the first candidate to shrink.
+- [ ] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL (no FPGA is connected yet).
+- [ ] Start the E902 after boot without a manual step.
+
 ## INAV on AbstractX
 - [x] Delete `inav/include/asp_tlp64.hpp` and `pcie_bar_map.hpp`; use AbstractX's (completed 2026-11-08, inav pin `99d7e30`).
 - [ ] Replace `inav/src/abstractx_engine/coroutine_task.hpp` with AbstractX's runtime and link `abstractx_core`:
