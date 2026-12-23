@@ -41,8 +41,9 @@
 
   | Block | Owner |
   | :--- | :--- |
-  | Flight code, chip drivers, routing, SITL and HITL setups | `inav` |
-  | API, TLP bus, runtime, `hal/`, `IIoProcessor`, targets, transports, examples | `AbstractX` |
+  | Flight code, chip drivers (IMU, barometer, compass, ...; one per chip, inav `[SPEC-DRV-01]`), routing, SITL and HITL setups | `inav` |
+  | API, TLP bus, runtime, `hal/`, low-level drivers (SPI, I2C, UART, GPIO, DMA, timers), `IIoProcessor`, targets, transports | `AbstractX` |
+  | Examples and prototype chip drivers (`applib/`) for bring-up; flight code never uses them | `AbstractX` |
   | FPGA RTL and IP, and their register maps ([SPEC-FLIGHT-08]) | `abstractx-fpga` |
   | PIO | `pio2` |
   | CPU and SoC hardware facts: registers, IRQs, pins per chip | `AbstractX/targets/*/include/hal/ports.hpp` |
