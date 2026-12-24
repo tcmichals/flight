@@ -169,7 +169,7 @@
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
 * **State (2026-12-23)**: `abstractx-fpga` builds a Primer 25K bitstream (`hw/primer25k`) and has the motor timeout, 20 ms (`[SPEC-FAB-11]` there, owner to confirm). Tested in simulation only; no FPGA is connected yet.
-* **Not implemented yet**: a pin for `INT_REQ` on the A7Z header; use of the FPGA in inav's E902 program; motor output, arming and failsafe in inav's Linux program. On the A7Z, AbstractX's E902 bring-up program has run; inav has not.
+* **Not implemented yet**: a pin for `INT_REQ` on the A7Z header; use of the FPGA in inav's E902 program (RC, motors), so inav's Linux program has no motor output. inav runs on the A7Z's Linux and E902 with real sensors, arming and failsafe, on the bench only.
 
 ### `[SPEC-FLIGHT-14]` The FPGA Simulation Is Part of the Tested Set
 * **Requirement**: `ctest --preset fpga` runs `abstractx-fpga`'s own tests from this workspace: the whole design under Verilator over SPI and AXI, and every registered cocotb block test, one ctest entry each. It must pass before the `abstractx-fpga` pin moves, and before a pin of a project that changes the FPGA link moves.

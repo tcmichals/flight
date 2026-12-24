@@ -44,11 +44,13 @@ Updated 2026-12-23. The current target is the Cubie A7Z; ESP32, Pico and the QMT
 | Part | State |
 | :--- | :--- |
 | SITL | `cmake --workflow --preset sitl` passes with the pinned commits |
-| IMU on the A7Z's E902 | 1,008.9 Hz at Linux for 25 s, no gap, 1.018 g at rest |
+| IMU on the A7Z's E902 | 4 kHz (4,036 samples a second), none lost in 6 runs of 39 s with 7 cores busy |
+| E902 to INAV on Linux | shared memory: at most 0.25 ms late with 7 cores busy; RPMsg, still INAV's default: 3.1 ms |
 | Compass | 10 Hz, no errors |
 | GPS | u-blox 8 at 8 Hz, no samples lost |
-| E902 memory | 123,712 of 131,072 bytes used, 8 KB stack included: 7,360 free |
-| FPGA (`abstractx-fpga`) | passes in simulation; the Tang Primer 25K build fits at 50 MHz; never loaded on a board |
-| Flying | not yet: the Linux program has no motor output, arming or failsafe |
+| E902 memory | 124,944 of 131,072 bytes used, 8 KB stack included: 6,128 free |
+| Arming, failsafe, RC | in INAV and tested on the A7Z with RC packets made on the board; no real receiver yet |
+| FPGA (`abstractx-fpga`) | passes in simulation, RC decoder included; the Tang Primer 25K build fits at 50 MHz; never loaded on a board |
+| Flying | not yet: no motor output on the A7Z, and no RC from the FPGA |
 
-The E902 has to be started by hand after each boot. Open work is in [TODO.md](TODO.md).
+The E902 and INAV have to be started by hand after each boot (`inav/README.md` has the commands). Open work is in [TODO.md](TODO.md).
