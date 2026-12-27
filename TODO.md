@@ -34,12 +34,12 @@ Owner to decide: which Betaflight features matter most.
 - [x] First C++ part, the gyro filters ([SPEC-FLIGHT-18]): done 2026-12-27 on the PC.
 - [ ] The same unit tests and flights on the A7Z's processor, then the next part (rate control and mixer).
 - [x] INAV's Kalman gyro filter: written, tested, and left off because it did not help (`inav-real/docs/GYRO_FILTERS.md`).
-- [ ] Before motors (`inav-real/docs/SPECIFICATION.md`): settings file that survives a power cut; thread priority, locked memory and own core tried on the board (written, `INAV_REALTIME`); what restarts the program after a crash; the E902 must never repeat a motor command by itself; motors starting again in the air after a stop.
+- [ ] Before motors (`inav-real/docs/SPECIFICATION.md`): pull the power while settings are saved ([SPEC-IR-26] is tested on a PC only); thread priority, locked memory and own core tried on the board (written, `INAV_REALTIME`); what restarts the program after a crash; the E902 must never repeat a motor command by itself; motors starting again in the air after a stop.
 - [ ] INAV's Configurator port answers anybody in the network without a password: keep it off the aircraft's Wi-Fi or protect it.
 - [ ] Owner to decide: a GPS that jumps takes the aircraft with it, a height jump flies it into the ground (`inav-real` [SPEC-IR-25]). Choices: refuse GPS data that contradicts the IMU, or a barometer.
 - [ ] Owner to decide: switch the motors off when a roll or pitch gyro axis dies in flight ([SPEC-IR-24])? First measure on the board how often a good chip repeats a value.
 - [ ] INAV's decoder can not read about 2 frames in a log of 45 s, also in INAV's own file on Linux: find out why.
-- [ ] INAV's settings file is still written by the flight thread.
+- [ ] Owner to accept or refuse what INAV's Linux build lacks: the rows marked `owner` in `inav-real/docs/LINUX_DIFFERENCES.md`. First: no battery voltage, no telemetry to the transmitter, network ports without a password.
 - [ ] Waiting for the disk with `co_await` (owner, 2026-12-27): a coroutine hands over a block and goes on when it is written, the same call on Linux and on a Pico (SPI with DMA). On Linux the writer thread does the work first; compare with `io_uring` on the A7Z (is it in its kernel? worst time of handing over a block under load) before changing to it.
 - [ ] A test for the same flights with INAV's own scheduler ([SPEC-IR-04]); done by hand once, before the C++ filters.
 - [ ] Settings for the notches; they are fixed values today.

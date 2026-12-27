@@ -55,9 +55,9 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | P13 | Every task's time and the path from IMU to motor command are recorded | `test inav-real:trace_is_complete` `test inav-real:trace_has_counters` | limits 2026-12-27 AI: does not check that every task appears; time in the queue is not in it |
 | P18 | A lost IMU packet is counted, and does no harm | `test inav-real:fly_imu_dropped` | limits 2026-12-27 AI: only single losses with perfectly regular time stamps |
 | P14 | Refuses to arm with INAV's default `failsafe_throttle` (1000: motors stop in the air) | `test inav-real:fly_no_arm` | - |
-| P15 | The settings file survives a power cut while it is written | `open` | - |
-| P16 | Everything INAV's Linux build leaves out is known: every `SITL_BUILD` read, each restored or accepted by the owner | `open` | - |
-| P17 | The aircraft's program contains no simulator (checked by hand 2026-12-27, needs a test) | `open` | - |
+| P15 | The settings file survives a power cut while it is written (on a PC: order of the writes, slow and failing storage, killed while saving) | `test inav-real:settings_safe` | - |
+| P16 | Everything INAV's Linux build leaves out is known: every `SITL_BUILD` read, each restored or accepted by the owner. The list is `inav-real/docs/LINUX_DIFFERENCES.md`; its rows marked `owner` wait for the owner | `test inav-real:linux_differences` `open` | - |
+| P17 | The aircraft's program contains no simulator | `test inav-real:aircraft_program` | - |
 | P19 | Switched off in flight, in angle mode, position hold and return home: all motors get the stop command within 0.4 s and stay off | `test inav-real:fly_switched_off` | - |
 | P20 | Believable but wrong sensor data (GPS jump, one damaged IMU sample, one dead gyro axis): what happens is known and tested; the owner accepts the weaknesses in `inav-real` [SPEC-IR-24] and [SPEC-IR-25] or they are fixed | `test inav-real:fly_damaged_packets` `test inav-real:fly_gps_jump` `test inav-real:fly_dead_axis` `open` | - |
 | P21 | Take-off, sticks on every axis both ways and landing in angle mode without GPS; back to angle mode when position hold goes wrong | `test inav-real:fly_angle_mode` | - |
