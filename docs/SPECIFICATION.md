@@ -347,8 +347,8 @@
 * **Not implemented yet**: ArduPilot's source was read (Copter 4.7.3, `d9c5097c3d8333435712ffed86bca8ce00c4bb46`), but it is not in `default.xml` and was not run.
 
 ### `[SPEC-FLIGHT-23]` One Checklist Says What Works and Whether It May Fly
-* **Requirement**: `docs/FLIGHT_READY.md` lists everything that must be true before the first flight, with its proof. `tools/check_status.py` decides each row; nobody types "done". A test counts only for the source it ran with, a board measurement only while the measured code is unchanged.
-* **Requirement**: each row also needs a second look by someone who did not write it and was given no conclusions. No motors before gate 2 is passed, no props before gate 3.
+* **Requirement**: `docs/FLIGHT_READY.md` lists everything that must be true before the first flight, with its proof. `tools/check_status.py` decides each row; nobody types "done". A test counts only for the source it ran with (AbstractX and files not yet in git included), a board measurement only while the measured code is unchanged.
+* **Requirement**: each row also needs a second look by someone who did not write it and was given no conclusions. Only the entry `holds` passes; `limits` and `rejected` keep the gate closed. No motors before gate 2 is passed, no props before gate 3.
 * **Requirement**: other documents do not say "complete", "100 %" or "flight-ready". They point to the checklist.
 * **Why**: owner, 2026-12-27: an independent list, and a way to see what works and what does not.
 * **Verified by**: `spec-change-review`
@@ -375,6 +375,8 @@
 * **Why**: owner, 2026-12-27: this is the most important part, and better than INAV's and Betaflight's configurators, which show values and leave the judgement to the user.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
+* **Done**: the first five steps, against the simulator on the PC only (`inav-real` [SPEC-IR-19]).
+* **Not implemented yet**: the board with simulated and with real sensors, fault injection, the settings check, limits for the times, loss counts for compass, GPS, RC and motors, one script for each system.
 
 ### `[SPEC-FLIGHT-26]` One Recording, Also as an INAV Blackbox File
 * **Requirement**: a flight or checkout is saved as one recording: INAV's blackbox data and AbstractX's times and packet counts, on the same clock.
@@ -393,8 +395,8 @@
 * **Why**: owner, 2026-12-27. Today Studio shows live data only, and `inav-real/tools/read_trace.py` prints times without judging them.
 * **Verified by**: `spec-change-review`, `recording-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Done**: the skill, for the times of INAV's tasks.
-* **Not implemented yet**: the script that names the problems, and Studio. Test: recordings of simulated flights with an injected fault each; the script has to name the fault and its time, and find nothing in a clean flight.
+* **Done**: the skill, for the times of INAV's tasks. The script (`inav-real` [SPEC-IR-20]): late control steps, long tasks, gaps, lost trace records, missing IMU packets, refused packets; tested with flights that have an injected fault.
+* **Not implemented yet**: lost compass, GPS, RC and motor packets and faults INAV reported (not in the recording); Studio.
 
 ### `[SPEC-FLIGHT-28]` ESC Settings and Firmware in Studio
 * **Requirement**: the ESC configurator (`python-imgui-esc-configurator`) becomes a Studio plugin: its worker code stays, its screens are drawn inside Studio. It stays in its own repository.

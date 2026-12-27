@@ -16,7 +16,7 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | `person <date> <name>` | a person did it by hand |
 | `open` | nothing shows it yet |
 
-**Second look**: who checked the row without having written the code, given no conclusions from us, and when. `-` means nobody. An AI session that did not write the code may do gates 0 to 2; gates 3 and 4 need a person at the aircraft.
+**Second look**: who checked the row without having written the code, given no conclusions from us, and when. `-` means nobody. The entry is `holds`, `limits` or `rejected`, the date, who, and what is missing. **Only `holds` counts.** After a change that answers a finding, the row needs a new look. An AI session that did not write the code may do gates 0 to 2; gates 3 and 4 need a person at the aircraft.
 
 **A gate is passed when every row is proven and has a second look. No step to the next gate before that. Flight-ready means gates 0 to 4.**
 
@@ -24,10 +24,10 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 
 | ID | Must exist and be right | Proof | Second look |
 | :--- | :--- | :--- | :--- |
-| D1 | Architecture: which processor does what, who waits for whom | `doc inav-real:docs/ARCHITECTURE.md` | - |
-| D2 | Requirements of the flight program | `doc inav-real:docs/SPECIFICATION.md` | - |
-| D3 | Direction, units, signs and packet layouts | `doc flight:docs/SPECIFICATION.md` | - |
-| D4 | Gyro filters: what was chosen and why | `doc inav-real:docs/GYRO_FILTERS.md` | - |
+| D1 | Architecture: which processor does what, who waits for whom | `doc inav-real:docs/ARCHITECTURE.md` | limits 2026-12-27 AI: parts are a plan, not marked as such (Configurator on other cores; "no locks", but INAV's network thread has one) |
+| D2 | Requirements of the flight program | `doc inav-real:docs/SPECIFICATION.md` | limits 2026-12-27 AI: "Not implemented yet" list is out of date |
+| D3 | Direction, units, signs and packet layouts | `doc flight:docs/SPECIFICATION.md` | rejected 2026-12-27 AI: no motor packet; IMU and compass mounting not exact |
+| D4 | Gyro filters: what was chosen and why | `doc inav-real:docs/GYRO_FILTERS.md` | holds 2026-12-27 AI: chosen on made-up signals, as the document says |
 | D5 | Motor path: INAV, E902, FPGA, ESC; every way the motors stop, and how they may start again | `open` | - |
 | D6 | RC path from the receiver to INAV, and what each loss does | `open` | - |
 | D7 | Failsafe: settings, and what happens for each single and double loss | `open` | - |
@@ -39,24 +39,28 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 
 | ID | Must be true | Proof | Second look |
 | :--- | :--- | :--- | :--- |
-| P1 | INAV and Betaflight are the pinned originals | `test inav-real:inav_unchanged` `test inav-real:betaflight_unchanged` | - |
-| P2 | INAV uses our sensor and motor connection, not its fake sensors | `test inav-real:inav_uses_our_drivers` | - |
-| P3 | Sticks move the aircraft the right way on every axis | `test inav-real:fly_axes` `test inav-real:fly_sticks` | - |
-| P4 | Holds position, with wind too | `test inav-real:fly_hover` `test inav-real:fly_wind` | - |
-| P5 | Returns home, by switch and after lost RC; a short gap in RC does nothing | `test inav-real:fly_rth` `test inav-real:fly_rc_loss` `test inav-real:fly_rc_loss_short` | - |
-| P6 | Lost GPS, lost compass, and GPS with RC lost | `test inav-real:fly_gps_loss` `test inav-real:fly_mag_loss` `test inav-real:fly_gps_and_rc_loss` | - |
-| P7 | A lost, frozen or stuck IMU stops the motors | `test inav-real:fly_imu_loss` `test inav-real:fly_imu_frozen` `test inav-real:fly_imu_stuck` | - |
-| P8 | A Linux pause, bad packets and bad numbers do no harm | `test inav-real:fly_stall` `test inav-real:fly_bad_packets` `test inav-real:fly_bad_values` | - |
-| P9 | Refuses to arm when it must | `test inav-real:fly_no_arm` | - |
-| P10 | C++ filters equal the originals, in unit tests, in flight and on a recording | `test inav-real:unit_tests` `test inav-real:filters_check` `test inav-real:filters_check_all` `test inav-real:replay_flight` | - |
-| P11 | Settings survive a restart; settings that can not fly are put right | `test inav-real:ground_settings` `test inav-real:filters_bad_settings` | - |
-| P12 | A ground station can neither end nor hold up the program | `test inav-real:ground_disconnect` `test inav-real:ground_silent_client` | - |
-| P13 | Every task's time and the path from IMU to motor command are recorded | `test inav-real:trace_is_complete` | - |
-| P18 | A lost IMU packet is counted, and does no harm | `test inav-real:fly_imu_dropped` | - |
+| P1 | INAV and Betaflight are the pinned originals | `test inav-real:inav_unchanged` `test inav-real:betaflight_unchanged` | holds 2026-12-27 AI: commit and changed files are compared |
+| P2 | INAV uses our sensor and motor connection, not its fake sensors | `test inav-real:inav_uses_our_drivers` | limits 2026-12-27 AI: does not show that no call goes to the original; INAV's `stopMotors()` sends no motor packet |
+| P3 | Sticks move the aircraft the right way on every axis | `test inav-real:fly_axes` `test inav-real:fly_sticks` | limits 2026-12-27 AI: sticks only tried in position hold, never in angle mode |
+| P4 | Holds position, with wind too | `test inav-real:fly_hover` `test inav-real:fly_wind` | limits 2026-12-27 AI: no gusts, no GPS drift, no vibration |
+| P5 | Returns home, by switch and after lost RC; a short gap in RC does nothing | `test inav-real:fly_rth` `test inav-real:fly_rc_loss` `test inav-real:fly_rc_loss_short` | limits 2026-12-27 AI: only with the simulator's settings (P14); a receiver that repeats old values is not tried |
+| P6 | Lost GPS, lost compass, and GPS with RC lost | `test inav-real:fly_gps_loss` `test inav-real:fly_mag_loss` `test inav-real:fly_gps_and_rc_loss` | limits 2026-12-27 AI: does not say what must happen; GPS and RC lost ends at 3.35 m/s, still armed, and `failsafe_throttle` changes nothing in the test |
+| P7 | A lost, frozen or stuck IMU stops the motors | `test inav-real:fly_imu_loss` `test inav-real:fly_imu_frozen` `test inav-real:fly_imu_stuck` | limits 2026-12-27 AI: the simulated FPGA stops the motors, not the program; one dead axis is not noticed |
+| P8 | A Linux pause, bad packets and bad numbers do no harm | `test inav-real:fly_stall` `test inav-real:fly_bad_packets` `test inav-real:fly_bad_values` | rejected 2026-12-27 AI: pauses only up to 15 ms; damaged content of known packets never tried; IMU and GPS values have no range check |
+| P9 | Refuses to arm when it must | `test inav-real:fly_no_arm` | rejected 2026-12-27 AI: three reasons tried; an uncalibrated compass does not stop arming on Linux; tilt and missing RC not tried |
+| P10 | C++ filters equal the originals, in unit tests, in flight and on a recording | `test inav-real:unit_tests` `test inav-real:filters_check` `test inav-real:filters_check_all` `test inav-real:replay_flight` | limits 2026-12-27 AI: the exact sine that flies is only compared within 15 deg/s; the recording is simulated |
+| P11 | Settings survive a restart; settings that can not fly are put right | `test inav-real:ground_settings` `test inav-real:filters_bad_settings` | limits 2026-12-27 AI: failsafe and compass direction are not put right |
+| P12 | A ground station can neither end nor hold up the program, nor take the motors away in flight | `test inav-real:ground_disconnect` `test inav-real:ground_silent_client` `test inav-real:ground_simulator_message` `test inav-real:fly_bad_messages` | rejected 2026-12-27 AI: one simulator message ended a flight; refused since, look again |
+| P13 | Every task's time and the path from IMU to motor command are recorded | `test inav-real:trace_is_complete` `test inav-real:trace_has_counters` | limits 2026-12-27 AI: does not check that every task appears; time in the queue is not in it |
+| P18 | A lost IMU packet is counted, and does no harm | `test inav-real:fly_imu_dropped` | limits 2026-12-27 AI: only single losses with perfectly regular time stamps |
 | P14 | Refuses to arm with INAV's default failsafe settings (land, throttle 1000) | `open` | - |
 | P15 | The settings file survives a power cut while it is written | `open` | - |
 | P16 | Everything INAV's Linux build leaves out is known: every `SITL_BUILD` read, each restored or accepted by the owner | `open` | - |
 | P17 | The aircraft's program contains no simulator (checked by hand 2026-12-27, needs a test) | `open` | - |
+| P19 | Switched off in flight, in angle mode, position hold and return home: all motors get the stop command within 0.4 s and stay off | `test inav-real:fly_switched_off` | - |
+| P20 | Believable but wrong sensor data (GPS jump, one damaged IMU sample, one dead gyro axis): what happens is known and tested | `open` | - |
+| P21 | Take-off, sticks on every axis both ways and landing in angle mode without GPS; back to angle mode when position hold goes wrong | `open` | - |
+| P22 | Flies with vibration, and with an airframe that differs from the simulated one | `open` | - |
 
 ## Gate 2: on the Cubie A7Z, no motors
 
@@ -101,6 +105,7 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | M8 | The stop switch works at full throttle | `open` | - |
 | M9 | Battery voltage is measured, and a low battery warns | `open` | - |
 | M10 | Tilted by hand with low throttle, the motors push against the tilt on every axis | `open` | - |
+| M11 | Compass error caused by the motor current is measured, and small enough for position hold | `open` | - |
 
 ## Gate 4: first hover
 

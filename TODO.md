@@ -37,6 +37,7 @@ Owner to decide: which Betaflight features matter most.
 - [ ] Before motors (`inav-real/docs/SPECIFICATION.md`): refuse to arm with INAV's default failsafe; settings file that survives a power cut; thread priority, locked memory, own core; what restarts the program after a crash; the E902 must never repeat a motor command by itself; motors starting again in the air after a stop.
 - [ ] INAV's Configurator port answers anybody in the network without a password: keep it off the aircraft's Wi-Fi or protect it.
 - [ ] INAV's blackbox writes its file on the flight thread.
+- [ ] Waiting for the disk with `co_await` (owner, 2026-12-27): a coroutine hands over a block and goes on when it is written, the same call on Linux and on a Pico (SPI with DMA). On Linux the writer thread does the work first; compare with `io_uring` on the A7Z (is it in its kernel? worst time of handing over a block under load) before changing to it.
 - [ ] A test for the same flights with INAV's own scheduler ([SPEC-IR-04]); done by hand once, before the C++ filters.
 - [ ] Settings for the notches; they are fixed values today.
 - [ ] Check the notch settings with a gyro recording from the real aircraft.

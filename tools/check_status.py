@@ -9,6 +9,8 @@ Exit code 1 for a row that claims a proof which does not hold, a badly written r
 Open rows are no error; they only keep the gate closed.
 """
 import argparse
+import datetime
+import hashlib
 import pathlib
 import re
 import subprocess
@@ -16,6 +18,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 BUILD = {"inav-real": "build"}
+BUILT_FROM = {"inav-real": ["AbstractX"]}      # a change there makes the results old too
 REPOS = ["flight", "inav", "inav-real", "AbstractX", "abstractx-fpga", "pio2", "cubie-a5e"]
 ROW = re.compile(r"^\| ([A-Z]\d+) \| (.+?) \| (.+?) \| (.+?) \|$")
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
@@ -29,8 +32,32 @@ def git(repo, *args):
 
 
 def source_state(repo):
-    """The content of the last commit (not its id), plus the changes that are not committed."""
-    return git(repo, "rev-parse", "HEAD^{tree}").stdout.strip() + git(repo, "diff", "HEAD").stdout
+    """The content of the last commit (not its id), the changes that are not committed and the files git does not know yet;
+    also of the repositories this one is built from."""
+    state = []
+    for r in [repo] + [repo.parent / name for name in BUILT_FROM.get(repo.name, [])]:
+        state.append(git(r, "rev-parse", "HEAD^{tree}").stdout.strip() + git(r, "diff", "HEAD").stdout)
+        for name in git(r, "ls-files", "-z", "--others", "--exclude-standard").stdout.split("\0"):
+            if name and (r / name).is_file():
+                state.append(name + " " + hashlib.sha256((r / name).read_bytes()).hexdigest())
+    return "\n".join(state)
+
+
+def past_date(text):
+    try:
+        return datetime.date.fromisoformat(text) <= datetime.date.today()
+    except ValueError:
+        return False
+
+
+def second_look(text):
+    """-> passed, and a badly written entry. Only "holds" passes; "limits" and "rejected" say what is missing."""
+    if text == "-":
+        return False, False
+    m = re.fullmatch(r"(holds|limits|rejected) (\d{4}-\d\d-\d\d) \S.*", text)
+    if not m or not past_date(m[2]):
+        return False, True
+    return m[1] == "holds", False
 
 
 def run_tests(repo, build):
@@ -86,7 +113,7 @@ def judge(proof, workspace, tests):
         repo, _, path = rest.partition(":")
         return ("ok", "") if (workspace / repo / path).is_file() else ("bad", f"no file {rest}")
     if kind == "person":
-        return ("ok", "") if re.fullmatch(r"\d{4}-\d\d-\d\d \S.*", rest) else ("bad", "date and name needed")
+        return ("ok", "") if re.fullmatch(r"\S{10} \S.*", rest) and past_date(rest[:10]) else ("bad", "date (not in the future) and name needed")
     if kind == "board" and (m := re.fullmatch(r"\d{4}-\d\d-\d\d ([\w-]+)@([0-9a-f]{7,40}) (\S+)", rest)):
         repo, files = workspace / m[1], m[3].split(",")
         then, now = code(repo, m[2], files), code(repo, "HEAD", files)
@@ -131,11 +158,15 @@ def main():
                 gates[gate] = [0, 0, 0]
                 print(f"\n{gate}")
             continue
-        if not gate or not line.startswith("| ") or line.startswith("| ID") or line.startswith("| :"):
+        if line.startswith("#") and "Gate" in line:
+            print(f"  BAD   a gate needs '## ': {line}")
+            errors += 1
+        if not gate or not line.lstrip().startswith("|") or re.match(r"\| (ID \||:-)", line):
             continue
         row = ROW.match(line)
         proofs = re.findall(r"`([^`]+)`", row[3]) if row else []
-        if not proofs or row[1] in seen:
+        looked, bad_look = second_look(row[4]) if row else (False, False)
+        if not proofs or row[1] in seen or bad_look:
             print(f"  BAD   badly written or repeated row: {line[:70]}")
             errors += 1
             gates[gate][2] += 1
@@ -143,18 +174,19 @@ def main():
         seen.add(row[1])
         states = [judge(p, args.workspace, tests) for p in proofs]
         state = next(s for s in ("bad", "old", "open", "ok") if s in [x[0] for x in states])
-        looked = bool(re.search(r"\d{4}-\d\d-\d\d", row[4]))
         errors += state == "bad"
         gates[gate][0] += state == "ok"
         gates[gate][1] += state == "ok" and looked
         gates[gate][2] += 1
         why = "; ".join(dict.fromkeys(w for _, w in states if w))
         print(f"  {state.upper():5} {row[1]:4} {row[2]}{' [' + why + ']' if why else ''}")
+        if row[4] != "-" and not looked:
+            print(f"             second look: {row[4]}")
 
     found = login_details(args.workspace)
     errors += len(found)
     print("\nLogin details in the repositories: " + ("none found" if not found else ", ".join(found)))
-    print("\nProven / with a second look / all")
+    print("\nProven / also held in the second look / all")
     for name, (ok, looked, total) in gates.items():
         print(f"  {ok:2} / {looked:2} / {total:2}  {name}")
     ready = len(gates) == 5 and all(total and looked == total for _, looked, total in gates.values()) and not errors
