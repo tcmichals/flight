@@ -373,3 +373,13 @@
 * **Why**: owner, 2026-12-27: this is the most important part, and better than INAV's and Betaflight's configurators, which show values and leave the judgement to the user.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
+
+### `[SPEC-FLIGHT-26]` One Recording, Also as an INAV Blackbox File
+* **Requirement**: a flight or checkout is saved as one recording: INAV's blackbox data and AbstractX's times and packet counts, on the same clock.
+* **Requirement**: a script takes the blackbox file out of it, and INAV's Blackbox Explorer opens that file. The bytes come from INAV's own blackbox code (`blackboxWrite()`), passed on unchanged; no script builds the format itself.
+* **Requirement**: what the blackbox format has no field for (times of each leg, lost packets) stays in the recording, for Studio and the Python scripts.
+* **Requirement**: the flight thread only hands the bytes over; saving is [SPEC-FLIGHT-20]. Blackbox bytes that had to be dropped are counted, and the script reports them.
+* **Why**: owner, 2026-12-27. INAV Configurator does not show this information, and its users know the Blackbox Explorer. The old `inav/tools/ctf_to_blackbox.py` writes text lines where the format has binary frames, so its files are not blackbox files.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `docs/FLIGHT_READY.md`
+* **Not implemented yet**: all of it. Test: the file taken out is byte for byte the one INAV writes itself in the same simulated flight, and a blackbox decoder reads it.

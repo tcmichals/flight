@@ -108,7 +108,7 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | :--- | :--- | :--- | :--- |
 | F1 | Gates 0 to 3 passed with the same commits that are on the aircraft | `open` | - |
 | F2 | The owner decided: Betaflight's vibration notches on or off | `open` | - |
-| F3 | The flight log records gyro, sticks and motors, and was read back once | `open` | - |
+| F3 | The recording holds gyro, sticks and motors; the blackbox file taken out of it opens in Blackbox Explorer | `open` | - |
 | F4 | Frame, screws, props and battery checked; balance point in the middle | `open` | - |
 | F5 | Place, distance to people and local rules are fine; someone stands by with the stop switch | `open` | - |
 

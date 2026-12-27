@@ -49,6 +49,7 @@ Owner to decide: which Betaflight features matter most.
   - [ ] One Python script for each system, run against the simulator as a test.
   - [ ] The Studio plugin that shows them. `inav/tools/studio_plugin` has a 3D view, gimbals and sensor pages to reuse; it judges nothing.
   - [ ] The same on the A7Z with simulated sensors, then with real ones.
+- [ ] One recording with INAV's blackbox bytes in it, and the script that takes the blackbox file out ([SPEC-FLIGHT-26]). Goes with moving the blackbox off the flight thread.
 - [ ] Measure row B1 again: the E902's SPI driver changed on 2026-12-25.
 - [ ] Second look at every row of gates 0 and 1 in `docs/FLIGHT_READY.md`.
 - [ ] Pin ArduPilot's source and compare ([SPEC-FLIGHT-22]).
