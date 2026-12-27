@@ -38,6 +38,7 @@ Made by `tools/upstream.py table`. Do not edit.
 | `gpsFakeHandle` | inav `io/gps_fake.c` | different | SPEC-IR-02 | values come from GPS packets | `src/inav_glue.c` |
 | `writeMotors` | inav `flight/mixer.c` | different | SPEC-IR-02 | scales motor[] to DShot and sends a packet; INAV's Linux version is empty | `src/inav_glue.c` |
 | `lockMainPID` | inav `target/SITL/target.c` | different | SPEC-IR-02 | always true, one thread runs everything | `src/inav_glue.c` |
+| `tcpWritBuf` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | INAV's function runs, only the send() inside it never waits | `src/inav_glue.c` |
 | `getCheckFuncInfo` | inav `scheduler/scheduler.c` | same | SPEC-IR-03 | INAV's CLI, Configurator and tasks call them | `src/scheduler_abx.c` |
 | `getTaskInfo` | inav `scheduler/scheduler.c` | same | SPEC-IR-03 | INAV's CLI, Configurator and tasks call them | `src/scheduler_abx.c` |
 | `rescheduleTask` | inav `scheduler/scheduler.c` | same | SPEC-IR-03 | INAV's CLI, Configurator and tasks call them | `src/scheduler_abx.c` |

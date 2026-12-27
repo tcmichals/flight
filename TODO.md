@@ -7,7 +7,7 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 INAV's own core code flies the aircraft, AbstractX replaces its looping and carries the data, and Betaflight features come in one at a time: [SPEC-FLIGHT-15] to [SPEC-FLIGHT-17].
 The stages and what ends each one are in `inav/PLAN.md`. Work on the rewritten flight code has stopped.
 
-1. [ ] Stage 1: real INAV, run by AbstractX instead of its own scheduler, flies in a simulator.
+1. [x] (2026-12-27, PC) Stage 1: real INAV, run by AbstractX instead of its own scheduler, flies in a simulator.
 2. [ ] Stage 2: the same program on the A7Z with live sensors, no motors.
 3. [ ] Stage 3: RC and motors through the E902 and the FPGA, props off.
 4. [ ] Stage 4: 30 minutes on the bench with flight code and video running.
@@ -27,11 +27,15 @@ Owner to decide: the name and GitHub home of the new project; which Betaflight f
 - [x] INAV's tasks and IMU packet to motor command are in AbstractX's profiler (owner, 2026-12-26; `inav-real` [SPEC-IR-05]).
 - [ ] Stage 2, A7Z: record the whole path with the CPUs busy: IMU chip to Linux (measured 2026-12-23: 57 us, worst 90), INAV, then back to the motor pin. AbstractX's scheduler against INAV's own (`-DINAV_OWN_SCHEDULER=ON`, which has no per-task records yet).
 - [ ] AbstractX (needs the owner's OK to change): set the profiler's clock on Linux; make the CTF packet size match what the file sink writes.
-- [ ] Before stage 2: logging and saving off the flight thread ([SPEC-FLIGHT-20]), with the one-second storage stop test. Read INAV's code for every file write and `delay()` that can run while armed.
+- [ ] Before stage 2: logging and saving off the flight thread ([SPEC-FLIGHT-20]), with the one-second storage stop test. INAV's waits and file writes were searched 2026-12-27: settings are saved only while disarmed, the network is fixed, the blackbox file is open.
 - [ ] AbstractX (needs the owner's OK to change): a trace file sink with its own writer thread.
 - [x] First C++ part, the gyro filters ([SPEC-FLIGHT-18]): done 2026-12-27 on the PC.
 - [ ] The same unit tests and flights on the A7Z's processor, then the next part (rate control and mixer).
 - [x] INAV's Kalman gyro filter: written, tested, and left off because it did not help (`inav-real/docs/GYRO_FILTERS.md`).
+- [ ] Before motors (`inav-real/docs/SPECIFICATION.md`): refuse to arm with INAV's default failsafe; settings file that survives a power cut; thread priority, locked memory, own core; what restarts the program after a crash; the E902 must never repeat a motor command by itself; motors starting again in the air after a stop.
+- [ ] INAV's Configurator port answers anybody in the network without a password: keep it off the aircraft's Wi-Fi or protect it.
+- [ ] INAV's blackbox writes its file on the flight thread.
+- [ ] A test for the same flights with INAV's own scheduler ([SPEC-IR-04]); done by hand once, before the C++ filters.
 - [ ] Settings for the notches; they are fixed values today.
 - [ ] Check the notch settings with a gyro recording from the real aircraft.
 - [ ] Motor speed from the FPGA into an RPM filter.

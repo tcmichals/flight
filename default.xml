@@ -18,7 +18,7 @@
 
   <!-- Flight: the default checkout. -->
   <project name="inav" path="inav" upstream="flight-abstractx-path"
-           revision="21886bc094f8442f48213072bf7418eda35b4530"/>
+           revision="c0535873f79dbf3d18e3838b721eb6a48b0067f0"/>
   <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited.
        They lie inside inav-real, the program that runs INAV; that project gets its own entry when it has a repository. -->
   <project name="iNavFlight/inav" path="inav-real/external/inav" remote="upstream" upstream="master" clone-depth="1"

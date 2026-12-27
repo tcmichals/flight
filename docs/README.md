@@ -20,7 +20,10 @@ A lesson about one project goes in that project's log, not here.
 
 | Topic | Document |
 | :--- | :--- |
-| **How flight code and AbstractX fit together: read this first** | `inav/docs/ARCHITECTURE.md` |
+| **How flight code and AbstractX fit together: read this first** | `inav-real/docs/ARCHITECTURE.md` |
+| What the flight program must do, and what is missing before a flight | `inav-real/docs/SPECIFICATION.md` |
+| Gyro filters; faults found in INAV | `inav-real/docs/GYRO_FILTERS.md`, `inav-real/docs/INAV_ISSUES.md` |
+| **The stopped rewrite, for comparison only: the next rows down to "INAV testing"** | `inav/docs/ARCHITECTURE.md` |
 | Estimation and control | `inav/docs/FLIGHT_ESTIMATION_AND_CONTROL.md` |
 | Chip drivers | `inav/docs/HARDWARE_DRIVERS.md` |
 | SITL | `inav/docs/SITL_SIMULATOR.md` |

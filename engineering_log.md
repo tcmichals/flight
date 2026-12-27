@@ -106,3 +106,11 @@
 * **Which check should have caught it**: none. The simulated aircraft does not vibrate, so every flight passed.
 * **Fix**: C++ notches that run on Linux, unit tests that build the original files with those filters on, and a build error if INAV starts to build one of them on Linux. Five faults in INAV are written down with a test each.
 * **Not done yet**: the adaptive filter (off by default in INAV); a list of everything else that INAV's Linux build switches off (`target/SITL/target.h`, `target/common_post.h`).
+
+## 2026-12-27: Two reviews without our conclusions found what our tests did not
+
+* **Category**: `process-gap`
+* **Seen**: with all tests passing, two reviewers who knew nothing of the work found: old IMU data counted as new, control steps without time between them after a pause of Linux, a ground station that ends the flight program, a setting that turns disarmed motors, tests that passed when the flight failed, and documents that sent a newcomer to the stopped program.
+* **Their rating before the fixes**: documentation 5, traceability 4, tests 6, design 6 of 10.
+* **Fix**: each fault has a test that failed first where that was possible; documents and tags corrected.
+* **Rule**: before a stage is called done, someone who did not write it reviews code and documents, and gets no conclusions from us.

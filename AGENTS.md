@@ -5,7 +5,7 @@ This repo follows AbstractX's project rules and SpecTrace. In a workspace, read 
 1. [docs/SPECIFICATION.md](docs/SPECIFICATION.md): this repo's requirements.
 2. `../AbstractX/AGENTS.md`, section 0: the operating loop. Sections 9 and 10: review and verification gates.
 3. `../AbstractX/docs/SPECTRACE.md`: requirements, skills, evidence.
-4. `../inav/docs/ARCHITECTURE.md`, before any discussion of how flight code and AbstractX fit together. It is already written down; do not ask the owner to restate it.
+4. `../inav-real/docs/ARCHITECTURE.md`, before any discussion of how flight code and AbstractX fit together. It is already written down; do not ask the owner to restate it.
 
 Each project has its own `AGENTS.md` or `CLAUDE.md`: follow it when working in that project. `inav` forbids commits unless the owner asks.
 

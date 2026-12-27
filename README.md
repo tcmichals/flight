@@ -8,7 +8,7 @@ manifest, records which commits work together. The projects sit side by side as 
 | :--- | :--- | :--- |
 | `flight` | This repo: manifest, build glue, cross-repo tests, the guide | default |
 | `inav` | Chip drivers, the E902 program, and the rewritten flight code that real INAV replaces ([SPEC-FLIGHT-15]) | default |
-| `inav-real` | Real INAV run by AbstractX, moving to C++ part by part; the program that will fly. Local only, no repository yet | none |
+| `inav-real` | Real INAV run by AbstractX, moving to C++ part by part; the program that will fly. **On one PC only, no repository yet: `repo sync` does not bring it** | none |
 | `iNavFlight/inav`, `betaflight/betaflight` | The originals at fixed commits, never edited; inside `inav-real/external` | default |
 | `AbstractX` | API, TLP bus, runtime, HAL, targets, examples, SpecTrace | default |
 | `abstractx-fpga` | FPGA IP | default |
@@ -22,13 +22,14 @@ New here? Read [docs/SPECIFICATION.md](docs/SPECIFICATION.md) from [SPEC-FLIGHT-
 The rules are in [docs/SPECIFICATION.md](docs/SPECIFICATION.md). Project management and enforcement use AbstractX's SpecTrace, run from the `AbstractX/` checkout, not copied here.
 
 ## Use
+The program that will fly is built as its own README says, `inav-real/README.md`.
 
 ```bash
 mkdir flight-workspace && cd flight-workspace
 repo init -u git@github.com:tcmichals/flight.git -b main     # add -g default,linux for Linux builds
 repo sync -c
 
-cmake --workflow --preset sitl                     # configure, build and test INAV SITL with this workspace's AbstractX
+cmake --workflow --preset sitl                     # build and test the drivers and the stopped rewrite in `inav`, not the program that will fly
 
 ctest --preset fpga                                # abstractx-fpga in simulation; needs OSS CAD Suite and uv
 
@@ -56,7 +57,7 @@ Updated 2026-12-27. The current target is the Cubie A7Z; ESP32, Pico and the QMT
 | Arming, failsafe, RC | in INAV and tested on the A7Z with RC packets made on the board; no real receiver yet |
 | FPGA (`abstractx-fpga`) | Tang Nano 20K on the A7Z (2026-12-25): link, registers and LED strip work on the board; motors and RC in simulation only, no ESC or receiver yet. Tang Primer 25K: never loaded on a board |
 | E902 to FPGA link | dual SPI at 10 MHz, 230 us round trip (AbstractX `fpga_link_app`); not used by INAV's E902 program yet |
-| Flight code | real INAV 9.1.1 runs under AbstractX's scheduler and passes 13 simulated flights on a PC; its gyro filters are C++ now, equal to the original bit for bit ([SPEC-FLIGHT-15], [SPEC-FLIGHT-18]). In `inav-real`, which has no repository yet. Never run on the A7Z |
+| Flight code | real INAV 9.1.1 runs under AbstractX's scheduler and passes 17 simulated flights on a PC; its gyro filters are C++ now, equal to the original bit for bit when given its FFT ([SPEC-FLIGHT-15], [SPEC-FLIGHT-18]). In `inav-real`, which has no repository yet. Never run on the A7Z |
 | Vibration notches | INAV's Linux build has none; ours use Betaflight's method and were better than INAV's in 9 of 9 test signals. No real flight data yet |
 | Flying | not yet: sensor packets do not reach the new program, no motor output on the A7Z, and no RC from the FPGA |
 

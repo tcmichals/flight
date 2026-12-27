@@ -144,7 +144,7 @@
 * **Why**: owner's decision, 2026-11-13: faster to start and cheaper. The RP2350 runs `pio2` programs natively, so there is no synthesis step, and the board is already on the bench (a Pico 2 W, the same one used for IMU testing).
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml` (once `abstractx-pico2-offload` exists)
-* **Not implemented yet**: `abstractx-pico2-offload` does not exist. The link has no owner (AbstractX's `TLP_BUS_SPECIFICATION.md` is the likely one). `abstractx-fpga`'s `asp_spi_frontend` has no exchange command, no dummy bytes and no IO1 status. The link watchdog timeout is not chosen. `inav/docs/ARCHITECTURE.md` still describes a Gowin companion. Nothing has run on hardware.
+* **Not implemented yet**: `abstractx-pico2-offload` has its specification but no link code. The link has no owner (AbstractX's `TLP_BUS_SPECIFICATION.md` is the likely one). `abstractx-fpga`'s `asp_spi_frontend` has no exchange command, no dummy bytes and no IO1 status. The link watchdog timeout is not chosen. `inav/docs/ARCHITECTURE.md` still describes a Gowin companion. Nothing has run on hardware.
 
 ### `[SPEC-FLIGHT-12]` Every Project Follows AbstractX's SpecTrace
 * **Requirement**: these projects follow AbstractX's SpecTrace, run from the `AbstractX/` checkout with `--root <project>`:
@@ -214,7 +214,8 @@
 * **Why**: owner's decision, 2026-12-26. `inav` was a C++ rewrite that compiled no INAV source. Its documents said "100 % bit-exact", but its tests compared it with formulas typed by hand, so each review found new differences: 7 sign faults that all 15 tests passed, then about 55 further findings. The original INAV builds and runs unmodified on Linux, x86-64 and AArch64 (AArch64 built, not run).
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml` (once the new project has a repository)
-* **Not implemented yet**: the project, the AbstractX scheduler, the patch list and the check that fails the build. The INAV functions named above (`delay`, `stopMotors`, `targetConfiguration`, `usleep`, `writeMotors`) are in INAV's source, not in this repo. The three times in the task table are proposals. The owner has not chosen the repository's name or home.
+* **Done (2026-12-27)**: `inav-real` builds INAV at the pin, runs it with AbstractX's scheduler and fails its tests when INAV's files change; no patch was needed. Dynamic notches run on Linux in C++. A saved setting survives a restart (tested).
+* **Not implemented yet**: the compass calibration check on Linux, timing on the A7Z, and the reading of every `SITL_BUILD`. The INAV functions named above (`delay`, `stopMotors`, `targetConfiguration`, `usleep`, `writeMotors`) are in INAV's source, not in this repo. The three times in the task table are proposals. The owner has not chosen the repository's name or home, so the program exists on one PC only.
 
 ### `[SPEC-FLIGHT-16]` Betaflight Features Come In One at a Time
 * **Requirement**: INAV is the base. A Betaflight feature is added as a patch under [SPEC-FLIGHT-15], in this order:
@@ -240,7 +241,8 @@
 * **Why**: owner's decision, 2026-12-26: keep merging Betaflight's better features. Mixing them into a rewrite made it impossible to tell a feature from a fault.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
-* **Not implemented yet**: no patch exists. Proposed order, not yet approved: motor speed into the RPM filter, then the lighter gyro low-pass it allows, thrust linearization, feedforward. The owner wants Betaflight's better IMU handling and control calculations first (2026-12-26). That means gyro filtering with motor speed (RPM filter), feedforward and thrust linearization, each compared with INAV's own version before it is taken.
+* **Done, and different from item 3 to 5**: Betaflight's vibration notches are on by default, because INAV's Linux build has none at all and they beat INAV's in all 9 test signals. They have no setting and no logged flight yet. `INAV_NOTCH=off` flies without. **Owner to accept, or to have them off for the first flight.**
+* **Not implemented yet**: the other features. Proposed order, not yet approved: motor speed into the RPM filter, then the lighter gyro low-pass it allows, thrust linearization, feedforward. The owner wants Betaflight's better IMU handling and control calculations first (2026-12-26). That means gyro filtering with motor speed (RPM filter), feedforward and thrust linearization, each compared with INAV's own version before it is taken.
 
 ### `[SPEC-FLIGHT-17]` What Crosses Between AbstractX and INAV
 * **Requirement**: the adapter between AbstractX and INAV does exactly what this table says. Body axes are INAV's: x forward, y left, z up. Positive roll is right side down, positive pitch is nose down, positive gyro z turns left, and heading counts clockwise from north.
@@ -277,7 +279,8 @@
 * **Why**: most of the sign, unit and stale-data faults found in review sat at this border, and no document said what the right answer was.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
-* **Not implemented yet**: the adapter. Each row needs a test for direction, scale and data loss that runs the real INAV. **Still open, so the spec is not exact there**: the motor packet, and how the IMU and compass are mounted on the airframe. The E902 sends no RC packets yet, and nothing carries motor commands from Linux to the FPGA. The RC rate is a proposal.
+* **Done (2026-12-27)**: the adapter, in the simulator, with flights for loss of each sensor, repeated and frozen IMU data, and impossible RC values.
+* **Not implemented yet**: the packets on the A7Z. Each row needs a test for direction, scale and data loss that runs the real INAV. **Still open, so the spec is not exact there**: the motor packet, and how the IMU and compass are mounted on the airframe. The E902 sends no RC packets yet, and nothing carries motor commands from Linux to the FPGA. The RC rate is a proposal.
 
 ### `[SPEC-FLIGHT-18]` INAV Moves to Modern C++ One Part at a Time
 * **Goal** (owner, 2026-12-26): bring coroutines and multiprocessor systems to INAV and Betaflight, which were built around one loop on one processor.
@@ -303,7 +306,7 @@
 * **Why**: owner's decision, 2026-12-26: each merge should be better than the last. The earlier C++ version named the INAV file at the top of most headers, but not the version, the function or the reason, so nobody could tell what a new INAV release changed for us.
 * **Verified by**: `upstream-merge`
 * **Implementation Target**: `.agents/skills/upstream-merge/SKILL.md`
-* **Not implemented yet**: only the scheduler, the adapter and the three sensor drivers used on the A7Z (IMU, compass, GPS) are marked. The GPS driver is not compared with INAV's. No Betaflight code has been taken.
+* **Not implemented yet**: only the scheduler, the adapter and the three sensor drivers used on the A7Z (IMU, compass, GPS) are marked. The GPS driver is not compared with INAV's. Betaflight's vibration notches are marked too.
 
 ### `[SPEC-FLIGHT-21]` Hardware Issues Are Written Down With Their Evidence
 * **Requirement**: each board we use or have refused has one list of known issues. Each line says how it is known: measured on our board, read in a named source, inferred, or open. A plan does not rest on a line that is inferred or open without saying so.
