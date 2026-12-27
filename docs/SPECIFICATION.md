@@ -386,7 +386,8 @@
 * **Why**: owner, 2026-12-27. INAV Configurator does not show this information, and its users know the Blackbox Explorer. The old `inav/tools/ctf_to_blackbox.py` writes text lines where the format has binary frames, so its files are not blackbox files.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Not implemented yet**: all of it. Test: the file taken out is byte for byte the one INAV writes itself in the same simulated flight, and a blackbox decoder reads it.
+* **Done**: the blackbox bytes in the recording, and the script (`inav-real` [SPEC-IR-23]). The file taken out is byte for byte the one INAV writes itself in the same simulated flight; INAV's `blackbox_decode` 9.0.0 reads it.
+* **Not implemented yet**: opened in Blackbox Explorer by a person (row F3); a recording from the aircraft.
 
 ### `[SPEC-FLIGHT-27]` Open a Recording and Find the Problem
 * **Requirement**: Studio opens a saved recording ([SPEC-FLIGHT-26]) and shows it like live data, with stop, step and going back.
