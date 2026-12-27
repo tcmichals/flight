@@ -261,11 +261,11 @@
   | Tag | Data | Layout |
   | :--- | :--- | :--- |
   | 1 | IMU, as the ICM-42688-P sends it | big-endian int16: 0 temperature (132.48 per deg C, 0 = 25 deg C), 2/4/6 accelerometer x/y/z (2048 per g), 8/10/12 gyro x/y/z (16.4 per deg/s) |
-  | 2 | GPS | little-endian: 4 latitude and 8 longitude (int32, 1e-7 deg), 12 height (int32, mm), 16 ground speed (int32, mm/s), 20 course (int32, 1e-5 deg), 24 satellites, 25 fix (2 = 2D, 3 = 3D), 26 HDOP (uint16, 0.01), 28 speed down (int32, mm/s), 32 horizontal and 34 vertical accuracy (uint16, cm, 0 = not reported) |
+  | 2 | GPS | little-endian: 4 latitude and 8 longitude (int32, 1e-7 deg), 12 height (int32, mm), 0 the mark `GPS2`, 16 speed north and 20 speed east (int32, mm/s), 24 satellites, 25 fix (2 = 2D, 3 = 3D), 26 HDOP (uint16, 0.01), 28 speed down (int32, mm/s), 32 horizontal and 34 vertical accuracy (uint16, cm, 0 = not reported) |
   | 3 | Compass (HMC5883L) | big-endian int16: 0/2/4 field x/y/z in sensor counts |
   | 6 | RC | little-endian uint16: 0 to 11, six channels in us |
   | 8 (proposal) | Battery, as the converter measures it | little-endian uint16, mV at the converter's inputs: 0 voltage signal (1/21 of the battery), 2 current signal (7.5 mV per ampere) |
-  | - | Motors, Linux to E902 | **open**: no packet exists |
+  | 7 | Motors, Linux to E902 | little-endian uint16: 0 to 7, DShot throttle of motors 1 to 4. The time stamp is the one of the IMU sample behind it, in the E902's clock ([SPEC-IR-34] in `inav-real`) |
 
   * **No barometer** (owner, 2026-12-26): the aircraft has none and `baro_hardware` is `NONE`. INAV takes height from GPS and the accelerometer.
     * Without GPS there is no height: no altitude hold, position hold or return home.
@@ -282,7 +282,7 @@
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
 * **Done (2026-12-27)**: the adapter, in the simulator, with flights for loss of each sensor, repeated and frozen IMU data, and impossible RC values.
-* **Not implemented yet**: the packets on the A7Z. Each row needs a test for direction, scale and data loss that runs the real INAV. **Still open, so the spec is not exact there**: the motor packet, and how the IMU and compass are mounted on the airframe. The E902 sends no RC packets yet, and nothing carries motor commands from Linux to the FPGA. The RC rate is a proposal.
+* **Not implemented yet**: the packets on the A7Z. Each row needs a test for direction, scale and data loss that runs the real INAV. **Still open, so the spec is not exact there**: how the IMU and compass are mounted on the airframe. The E902's program for motors and RC exists and was tested against the FPGA design in simulation, not on a board. The RC rate is a proposal.
 
 ### `[SPEC-FLIGHT-18]` INAV Moves to Modern C++ One Part at a Time
 * **Goal** (owner, 2026-12-26): bring coroutines and multiprocessor systems to INAV and Betaflight, which were built around one loop on one processor.
