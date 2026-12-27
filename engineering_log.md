@@ -26,7 +26,7 @@
 * **Symptom**: four INAV build folders held three different AbstractX paths, some pointing at a live working copy. `-DABSTRACTX_PATH=` was overwritten by `FORCE`.
 * **Which check should have caught it**: none existed. A `make sitl` guard failed on the workspace at `~/projects/flight` before the fix and passed after; the CMake build now passes the path in, so the guard is gone.
 * **Fix**: `inav/CMakeLists.txt` uses `ABSTRACTX_PATH` if passed, otherwise `external/AbstractX`, and stops with an error if the headers are missing.
-* **Done**: committed to `inav` `master` as `2dbd23a` and pinned.
+* **Done**: committed to `inav` `master` as `ecd775a` and pinned.
 
 ## 2026-11-07: The matrix did not see tags in build files
 
@@ -120,5 +120,5 @@
 * **Category**: `process-gap`
 * **Seen**: the `inav` repository, public, held the test board's address, user and password; `cubie-a5e` a Wi-Fi network name. The first-flight checklist of the stopped code still said "100% Complete".
 * **Which check should have caught it**: none existed for either.
-* **Fix**: removed from the branches; older commits still hold them, so the board needs a new password. `docs/FLIGHT_READY.md` lists what must be true with its proof, and `tools/check_status.py` decides ([SPEC-FLIGHT-23], [SPEC-FLIGHT-24]). Its first run found that the 4 kHz IMU measurement is older than the SPI driver in use.
+* **Fix**: removed from the branches, and from the whole history of `inav` (owner, 2026-12-27). Commit ids of `inav` changed; ids in this repository were moved to the new ones, but older versions of `default.xml` name commits that are gone. The password was public until then: the board needs a new one. `docs/FLIGHT_READY.md` lists what must be true with its proof, and `tools/check_status.py` decides ([SPEC-FLIGHT-23], [SPEC-FLIGHT-24]). Its first run found that the 4 kHz IMU measurement is older than the SPI driver in use.
 * **Also**: ctest forgets its last results when somebody only lists the tests; the script keeps its own copy with the source it belongs to.

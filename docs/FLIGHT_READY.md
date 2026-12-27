@@ -62,9 +62,9 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 
 | ID | Must be true | Proof | Second look |
 | :--- | :--- | :--- | :--- |
-| B1 | E902 reads the IMU at 4 kHz, none lost with the CPUs busy | `board 2026-12-23 inav@21886bc src/target/cubie_e902,src/drivers/imu/icm42688p.hpp,src/drivers/imu/icm42688p_regs.hpp` `board 2026-12-23 AbstractX@fa389ae targets/allwinner_e902/src/spi.cpp,targets/allwinner_e906/src/gpio_irq.cpp` | - |
-| B2 | Compass at 10 Hz without errors | `board 2026-12-23 inav@21886bc src/target/cubie_e902,src/drivers/mag/hmc5883l.hpp` | - |
-| B3 | GPS at 8 Hz, none lost | `board 2026-12-23 inav@21886bc src/target/cubie_e902,src/drivers/gps/ublox_gps.hpp,src/drivers/gps/ubx_parser.hpp` | - |
+| B1 | E902 reads the IMU at 4 kHz, none lost with the CPUs busy | `board 2026-12-23 inav@0a71586 src/target/cubie_e902,src/drivers/imu/icm42688p.hpp,src/drivers/imu/icm42688p_regs.hpp` `board 2026-12-23 AbstractX@fa389ae targets/allwinner_e902/src/spi.cpp,targets/allwinner_e906/src/gpio_irq.cpp` | - |
+| B2 | Compass at 10 Hz without errors | `board 2026-12-23 inav@0a71586 src/target/cubie_e902,src/drivers/mag/hmc5883l.hpp` | - |
+| B3 | GPS at 8 Hz, none lost | `board 2026-12-23 inav@0a71586 src/target/cubie_e902,src/drivers/gps/ublox_gps.hpp,src/drivers/gps/ubx_parser.hpp` | - |
 | B4 | Sensor packets reach the new flight program through shared memory | `open` | - |
 | B5 | The unit tests and simulated flights pass on the A7Z's processor | `open` | - |
 | B6 | IMU to motor command under full load: typical and worst time recorded, limit agreed | `open` | - |

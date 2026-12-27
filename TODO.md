@@ -70,10 +70,10 @@ Owner to decide: which Betaflight features matter most.
 
 > Superseded 2026-12-26 by [SPEC-FLIGHT-15]: the open items below that move or finish the rewritten flight code are stopped. Chip drivers for the fitted sensors still matter.
 
-- [x] Delete `inav/include/asp_tlp64.hpp` and `pcie_bar_map.hpp`; use AbstractX's (completed 2026-11-08, inav pin `99d7e30`).
+- [x] Delete `inav/include/asp_tlp64.hpp` and `pcie_bar_map.hpp`; use AbstractX's (completed 2026-11-08, inav pin `7a5c982`).
 - [ ] Replace `inav/src/abstractx_engine/coroutine_task.hpp` with AbstractX's runtime and link `abstractx_core`:
-  - [x] Link `libabstractx_core.a` into INAV SITL and host targets (`0ec0893`).
-  - [x] Enforce `-fno-exceptions -fno-rtti` uniformly on SITL and test builds (`41c3f97`).
+  - [x] Link `libabstractx_core.a` into INAV SITL and host targets (`954e7a6`).
+  - [x] Enforce `-fno-exceptions -fno-rtti` uniformly on SITL and test builds (`25903e4`).
   - [x] Port first sensor driver (`ICM-42688-P`) to `[SPEC-DRV-01]` on `abstractx::coro::Task` + `CoroutineIoEngine` with TLP bridge requests (`test_icm42688p.cpp`).
   - [x] Migrate callers from `icm42688p_legacy.hpp` to new `icm42688p.hpp` and delete `icm42688p_legacy.hpp`.
   - [ ] Port remaining drivers (`BMP280`, `DPS310`, `QMC5883L`, `BMI088`, `MPU6000`, `MS4525DO`) to `[SPEC-DRV-01]`.
@@ -138,7 +138,7 @@ Owner to decide: which Betaflight features matter most.
   - [ ] Interactive fault injection: GUI triggers for RC signal loss, GPS glitch/loss, motor failure, and sensor noise.
 
 ## Cleaning up & Boundary Enforcement
-- [x] Remove `inav/external/AbstractX` ([SPEC-FLIGHT-04]; inav `6f2783d`, 2026-11-08).
+- [x] Remove `inav/external/AbstractX` ([SPEC-FLIGHT-04]; inav `57cd0b0`, 2026-11-08).
 - [ ] Scrub isolation violations (`check_isolation.py`):
   - [x] Remove hardcoded `/home/tcmichals` paths from `inav/src/flight/*.hpp` and `inav/tools/`.
   - [x] Replace absolute `file:///home/tcmichals/...` markdown links in `inav/README.md` and `inav/.agents/AGENTS.md`.

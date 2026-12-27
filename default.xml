@@ -18,10 +18,10 @@
 
   <!-- Flight: the default checkout. This one holds the E902 program, the chip drivers and the stopped rewrite. -->
   <project name="inav" path="inav" upstream="flight-abstractx-path"
-           revision="2a49ead024ca9989ab0a1c6c91ed301ef81056a6"/>
+           revision="316da70cb618e5e95a2719486b8189d381e49c6b"/>
   <!-- The program that will fly: main of the same repository, checked out as inav-real. -->
   <project name="inav" path="inav-real" upstream="main"
-           revision="9328f4be4a25e3d463d603cf530ed16a61edd5da"/>
+           revision="fa8a9c42e59afaf37fb49b70e1049a62230bfa33"/>
   <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited.
        They lie inside inav-real, the program that runs INAV. -->
   <project name="iNavFlight/inav" path="inav-real/external/inav" remote="upstream" upstream="master" clone-depth="1"
