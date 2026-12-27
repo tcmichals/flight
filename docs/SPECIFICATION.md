@@ -329,13 +329,13 @@
 * **Not implemented yet**: all of it. AbstractX's trace file sink writes and flushes on the thread that runs the coroutines, so on Linux that is the flight thread. INAV's blackbox and settings files in the new program are not checked. The old `blackbox_logger.hpp` in `inav` has a writer thread and may be the starting point. The Pico part has not run on a board.
 
 ### `[SPEC-FLIGHT-22]` Better Than INAV, Betaflight and ArduPilot, Shown by Measuring
-* **Requirement**: the goal is a flight program better than INAV, Betaflight and ArduPilot. "Better" may be written only next to a measurement of both sides, made the same way:
+* **Requirement**: the goal is a flight program better than INAV, Betaflight and ArduPilot. Where we stand, without flattery: [ASSESSMENT.md](ASSESSMENT.md), updated at each gate. "Better" may be written only next to a measurement of both sides, made the same way:
 
   | Better at | Measured by | INAV | Betaflight | ArduPilot |
   | :--- | :--- | :--- | :--- | :--- |
   | Removing vibration without delay | error of the filtered gyro against the true turn, same signals | 9 of 9 made-up signals better | same method as ours | not compared |
   | Reaction time | IMU to motor command, typical and worst, under full load | not measured | not measured | not measured |
-  | Holding position and returning home | same flights, same wind, same failures | same flights, same results: it is INAV's code | has no position hold like INAV's; not compared | not compared |
+  | Holding position and returning home | same flights, same wind, same failures | same flights, same results: it is INAV's code | has a newer one; not compared | not compared |
   | Surviving faults | the same list of injected faults | 6 faults found and handled (`inav-real/docs/INAV_ISSUES.md`) | not run | not run |
   | Easy to change | lines and files touched to add the same feature | not measured | not measured | not measured |
 
@@ -344,7 +344,7 @@
 * **Why**: owner's goals, 2026-12-27. The old code called itself better and complete without a measurement ([LESSONS.md](LESSONS.md)).
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Not implemented yet**: ArduPilot is not pinned and nothing was compared with it.
+* **Not implemented yet**: ArduPilot's source was read (Copter 4.7.3, `d9c5097c3d8333435712ffed86bca8ce00c4bb46`), but it is not in `default.xml` and was not run.
 
 ### `[SPEC-FLIGHT-23]` One Checklist Says What Works and Whether It May Fly
 * **Requirement**: `docs/FLIGHT_READY.md` lists everything that must be true before the first flight, with its proof. `tools/check_status.py` decides each row; nobody types "done". A test counts only for the source it ran with, a board measurement only while the measured code is unchanged.
@@ -368,6 +368,8 @@
 * **Requirement**: with simulated sensors no motor command leaves the program. The build with the simulator never gets motors (`inav-real` [SPEC-IR-14]).
 * **Requirement**: times and packet counts come from AbstractX's profiler stream, switched on in the flight program (`INAV_TRACE=udp:<ip:port>`, `inav-real` [SPEC-IR-05]), so the Python steps and the Studio plugin read the same data. There is one Python script for each system: IMU, compass, GPS, RC, each link, motors, logging. Each also runs alone.
 * **Requirement**: the stream is on during the checkout and in flight alike, or its cost is measured with it on and off.
+* **Requirement**: AbstractX Studio is the one program for the user: set-up, checkout, live view, recordings, ESC settings. INAV Configurator keeps working beside it, for what the plugin does not have yet.
+* **Requirement**: it knows how this aircraft should be set up, compares each setting with that and says what is wrong and why.
 * **Requirement**: the steps are plain Python without a screen, so they also run as tests; an AbstractX Studio plugin shows them. AbstractX itself gets no flight content.
 * **Requirement**: each run is saved with date, commit and measured values, ready to be a proof in the checklist.
 * **Why**: owner, 2026-12-27: this is the most important part, and better than INAV's and Betaflight's configurators, which show values and leave the judgement to the user.
@@ -383,3 +385,19 @@
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
 * **Not implemented yet**: all of it. Test: the file taken out is byte for byte the one INAV writes itself in the same simulated flight, and a blackbox decoder reads it.
+
+### `[SPEC-FLIGHT-27]` Open a Recording and Find the Problem
+* **Requirement**: Studio opens a saved recording ([SPEC-FLIGHT-26]) and shows it like live data, with stop, step and going back.
+* **Requirement**: a Python script reads the same file and lists the problems by time: control steps that came late, tasks that ran too long, lost and old packets, trace records lost, faults INAV reported. Each entry names the limit it broke. No problem found is said too, with what was looked at.
+* **Why**: owner, 2026-12-27. Today Studio shows live data only, and `inav-real/tools/read_trace.py` prints times without judging them.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `docs/FLIGHT_READY.md`
+* **Not implemented yet**: all of it. Test: recordings of simulated flights with an injected fault each; the script has to name the fault and its time, and find nothing in a clean flight.
+
+### `[SPEC-FLIGHT-28]` ESC Settings and Firmware in Studio
+* **Requirement**: the ESC configurator (`python-imgui-esc-configurator`) becomes a Studio plugin: its worker code stays, its screens are drawn inside Studio. It stays in its own repository.
+* **Requirement**: only while disarmed and with the props off; the flight program refuses to arm while it runs.
+* **Why**: owner, 2026-12-27. It uses the same GUI library as Studio (imgui-bundle) and separates worker and screens already.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `docs/FLIGHT_READY.md`
+* **Not implemented yet**: all of it. Missing on our side: INAV's Linux build has no ESC passthrough (`target/SITL/target.h` switches it off), and no document of `abstractx-fpga` describes a serial connection on the motor pin. The ESC repository names no licence; the owner has to add one.

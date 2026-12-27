@@ -10,6 +10,7 @@ Paths below are relative to the workspace root, and each project is at the commi
 | :--- | :--- |
 | [GUIDE.md](GUIDE.md) | How to build the flight controller, step by step, with what has been shown so far |
 | [FLIGHT_READY.md](FLIGHT_READY.md) | **What works, what is missing, may it fly**; judged by `tools/check_status.py` |
+| [ASSESSMENT.md](ASSESSMENT.md) | Ours against INAV, Betaflight and ArduPilot, without flattery |
 | [LESSONS.md](LESSONS.md) | How we got here, what not to repeat, triage of the old code |
 | [SPECIFICATION.md](SPECIFICATION.md) | This repo's requirements |
 | [verification/evidence/ledger.jsonl](verification/evidence/ledger.jsonl) | What ran, on which commit, with what result |

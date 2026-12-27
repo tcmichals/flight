@@ -29,8 +29,8 @@ def git(repo, *args):
 
 
 def source_state(repo):
-    """The commit, plus the changes that are not committed."""
-    return git(repo, "rev-parse", "HEAD").stdout.strip() + git(repo, "diff", "HEAD").stdout
+    """The content of the last commit (not its id), plus the changes that are not committed."""
+    return git(repo, "rev-parse", "HEAD^{tree}").stdout.strip() + git(repo, "diff", "HEAD").stdout
 
 
 def run_tests(repo, build):

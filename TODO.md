@@ -52,7 +52,8 @@ Owner to decide: which Betaflight features matter most.
 - [ ] One recording with INAV's blackbox bytes in it, and the script that takes the blackbox file out ([SPEC-FLIGHT-26]). Goes with moving the blackbox off the flight thread.
 - [ ] Measure row B1 again: the E902's SPI driver changed on 2026-12-25.
 - [ ] Second look at every row of gates 0 and 1 in `docs/FLIGHT_READY.md`.
-- [ ] Pin ArduPilot's source and compare ([SPEC-FLIGHT-22]).
+- [ ] Fly ArduPilot's simulator through the same flights as ours ([SPEC-FLIGHT-22]); its source was read on 2026-12-27: `docs/ASSESSMENT.md`.
+- [ ] After the first hover: open recordings in Studio ([SPEC-FLIGHT-27]), except the problem script, which stage 2 needs; ESC settings in Studio ([SPEC-FLIGHT-28]).
 - [ ] Issue lists like `docs/PICO_ISSUES.md` for the Cubie A7Z and the ESP32-P4 ([SPEC-FLIGHT-21]).
 - [ ] Compare the u-blox GPS driver with INAV's, then change its marks from `unchecked` ([SPEC-FLIGHT-19]).
 - [ ] After the first flight: ST time-of-flight sensor looking down (owner, 2026-12-26). INAV 9.1.1 has drivers for VL53L0X (2.5 m) and VL53L1X (3 m), but `estimationCalculateAGL()` uses the distance only when a barometer works too, so it needs a small patch here.
