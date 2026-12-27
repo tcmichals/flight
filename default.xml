@@ -16,11 +16,14 @@
     <linkfile src="CMakePresets.json" dest="CMakePresets.json"/>
   </project>
 
-  <!-- Flight: the default checkout. -->
+  <!-- Flight: the default checkout. This one holds the E902 program, the chip drivers and the stopped rewrite. -->
   <project name="inav" path="inav" upstream="flight-abstractx-path"
-           revision="c0535873f79dbf3d18e3838b721eb6a48b0067f0"/>
+           revision="2a49ead024ca9989ab0a1c6c91ed301ef81056a6"/>
+  <!-- The program that will fly: main of the same repository, checked out as inav-real. -->
+  <project name="inav" path="inav-real" upstream="main"
+           revision="9328f4be4a25e3d463d603cf530ed16a61edd5da"/>
   <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited.
-       They lie inside inav-real, the program that runs INAV; that project gets its own entry when it has a repository. -->
+       They lie inside inav-real, the program that runs INAV. -->
   <project name="iNavFlight/inav" path="inav-real/external/inav" remote="upstream" upstream="master" clone-depth="1"
            revision="940b9281bbefb06b85d442ac5b456c81ae8672c9"/>
   <project name="betaflight/betaflight" path="inav-real/external/betaflight" remote="upstream" upstream="refs/tags/2026.12.2" clone-depth="1"

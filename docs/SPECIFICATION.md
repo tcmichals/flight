@@ -213,9 +213,9 @@
 * **Requirement (the rewritten flight code)**: `inav/src/flight` stays as it is, for comparison. It gets no new features and no motors. Its code may be the starting point for a part under [SPEC-FLIGHT-18], where it has to pass the same comparison. It is removed when the owner says so, after real INAV has run on the A7Z.
 * **Why**: owner's decision, 2026-12-26. `inav` was a C++ rewrite that compiled no INAV source. Its documents said "100 % bit-exact", but its tests compared it with formulas typed by hand, so each review found new differences: 7 sign faults that all 15 tests passed, then about 55 further findings. The original INAV builds and runs unmodified on Linux, x86-64 and AArch64 (AArch64 built, not run).
 * **Verified by**: `spec-change-review`
-* **Implementation Target**: `default.xml` (once the new project has a repository)
+* **Implementation Target**: `default.xml`
 * **Done (2026-12-27)**: `inav-real` builds INAV at the pin, runs it with AbstractX's scheduler and fails its tests when INAV's files change; no patch was needed. Dynamic notches run on Linux in C++. A saved setting survives a restart (tested).
-* **Not implemented yet**: the compass calibration check on Linux, timing on the A7Z, and the reading of every `SITL_BUILD`. The INAV functions named above (`delay`, `stopMotors`, `targetConfiguration`, `usleep`, `writeMotors`) are in INAV's source, not in this repo. The three times in the task table are proposals. The owner has not chosen the repository's name or home, so the program exists on one PC only.
+* **Not implemented yet**: the compass calibration check on Linux, timing on the A7Z, and the reading of every `SITL_BUILD`. The INAV functions named above (`delay`, `stopMotors`, `targetConfiguration`, `usleep`, `writeMotors`) are in INAV's source, not in this repo. The three times in the task table are proposals.
 
 ### `[SPEC-FLIGHT-16]` Betaflight Features Come In One at a Time
 * **Requirement**: INAV is the base. A Betaflight feature is added as a patch under [SPEC-FLIGHT-15], in this order:
@@ -296,7 +296,7 @@
 * **Why**: owner's decision, 2026-12-26: the earlier C++ version had the right direction. It went wrong because everything was rewritten at once and never compared with a running INAV. INAV's flight code can now run beside each new part.
 * **Cost**: a replaced part no longer gets INAV's fixes by itself. When the pin moves, INAV's changes to that part are read and carried over by hand.
 * **Verified by**: `spec-change-review`
-* **Implementation Target**: `default.xml` (once the new project has a repository)
+* **Implementation Target**: `default.xml`
 * **Done (2026-12-27)**: the scheduler and the gyro filters. The filters are compared with the original C files of INAV and Betaflight by unit tests (Catch2), in flight, and on a recorded flight. The vibration notches use Betaflight's method because it was better in the comparison.
 * **Not implemented yet**: the check on the A7Z's processor (item 5), so the next part waits for it. Units have no types of their own yet. The order is not approved.
 
@@ -325,5 +325,51 @@
 * **Requirement (check)**: a test makes the storage stop for one second. IMU to motor command times stay as they were, and the lost blocks are counted.
 * **Why**: owner's decision, 2026-12-26. A file write on Linux can take milliseconds; the IMU packets are 0.25 ms apart.
 * **Verified by**: `spec-change-review`
-* **Implementation Target**: `default.xml` (once the new project has a repository)
+* **Implementation Target**: `default.xml`
 * **Not implemented yet**: all of it. AbstractX's trace file sink writes and flushes on the thread that runs the coroutines, so on Linux that is the flight thread. INAV's blackbox and settings files in the new program are not checked. The old `blackbox_logger.hpp` in `inav` has a writer thread and may be the starting point. The Pico part has not run on a board.
+
+### `[SPEC-FLIGHT-22]` Better Than INAV, Betaflight and ArduPilot, Shown by Measuring
+* **Requirement**: the goal is a flight program better than INAV, Betaflight and ArduPilot. "Better" may be written only next to a measurement of both sides, made the same way:
+
+  | Better at | Measured by | INAV | Betaflight | ArduPilot |
+  | :--- | :--- | :--- | :--- | :--- |
+  | Removing vibration without delay | error of the filtered gyro against the true turn, same signals | 9 of 9 made-up signals better | same method as ours | not compared |
+  | Reaction time | IMU to motor command, typical and worst, under full load | not measured | not measured | not measured |
+  | Holding position and returning home | same flights, same wind, same failures | same flights, same results: it is INAV's code | has no position hold like INAV's; not compared | not compared |
+  | Surviving faults | the same list of injected faults | 6 faults found and handled (`inav-real/docs/INAV_ISSUES.md`) | not run | not run |
+  | Easy to change | lines and files touched to add the same feature | not measured | not measured | not measured |
+
+* **Requirement**: a feature is compared with all three before ours is chosen, once ArduPilot's source is pinned like the other two. Only its ideas and behaviour are compared until its licence (GPL-3) and its fit are checked for a part.
+* **Requirement (giving back)**: a part that is better is kept so that it can go back to INAV: a fault fix as a small change to INAV's own C, with its test, that needs nothing from AbstractX. Nothing is sent without the owner.
+* **Why**: owner's goals, 2026-12-27. The old code called itself better and complete without a measurement ([LESSONS.md](LESSONS.md)).
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `docs/FLIGHT_READY.md`
+* **Not implemented yet**: ArduPilot is not pinned and nothing was compared with it.
+
+### `[SPEC-FLIGHT-23]` One Checklist Says What Works and Whether It May Fly
+* **Requirement**: `docs/FLIGHT_READY.md` lists everything that must be true before the first flight, with its proof. `tools/check_status.py` decides each row; nobody types "done". A test counts only for the source it ran with, a board measurement only while the measured code is unchanged.
+* **Requirement**: each row also needs a second look by someone who did not write it and was given no conclusions. No motors before gate 2 is passed, no props before gate 3.
+* **Requirement**: other documents do not say "complete", "100 %" or "flight-ready". They point to the checklist.
+* **Why**: owner, 2026-12-27: an independent list, and a way to see what works and what does not.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `tools/check_status.py`
+
+### `[SPEC-FLIGHT-24]` No Login Details in the Repositories
+* **Requirement**: no passwords, Wi-Fi names or Wi-Fi passwords in any repository. Tools read them from the environment. `tools/check_status.py` fails when it finds a password written out; it can not recognize a Wi-Fi name.
+* **Why**: owner, 2026-12-27. The repositories are public and one held the test board's password.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `tools/check_status.py`
+
+### `[SPEC-FLIGHT-25]` A Guided Checkout, on the Desk and on the Board
+* **Requirement**: a step-by-step checkout leads through the rows of `docs/FLIGHT_READY.md`. For each step it says what to do, watches the flight program, and decides by itself: passed, or what was wrong. A person is asked only for what no sensor sees.
+* **Requirement**: the same steps run against (1) the simulator on a PC, (2) the flight program on the Cubie A7Z fed with simulated sensors, (3) the A7Z with its real sensors. Each result says which of the three it was; a simulated one never counts as proof for the board.
+* **Requirement**: it injects faults on purpose (lost RC, GPS, compass and IMU, held-up Linux) and checks the reaction.
+* **Requirement**: it shows for each link (IMU to E902, E902 to INAV and back, E902 to FPGA and back) the packets sent, received and lost, and each leg's typical and worst time against its limit (rows L1 to L7).
+* **Requirement**: with simulated sensors no motor command leaves the program. The build with the simulator never gets motors (`inav-real` [SPEC-IR-14]).
+* **Requirement**: times and packet counts come from AbstractX's profiler stream, switched on in the flight program (`INAV_TRACE=udp:<ip:port>`, `inav-real` [SPEC-IR-05]), so the Python steps and the Studio plugin read the same data. There is one Python script for each system: IMU, compass, GPS, RC, each link, motors, logging. Each also runs alone.
+* **Requirement**: the stream is on during the checkout and in flight alike, or its cost is measured with it on and off.
+* **Requirement**: the steps are plain Python without a screen, so they also run as tests; an AbstractX Studio plugin shows them. AbstractX itself gets no flight content.
+* **Requirement**: each run is saved with date, commit and measured values, ready to be a proof in the checklist.
+* **Why**: owner, 2026-12-27: this is the most important part, and better than INAV's and Betaflight's configurators, which show values and leave the judgement to the user.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `docs/FLIGHT_READY.md`

@@ -114,3 +114,11 @@
 * **Their rating before the fixes**: documentation 5, traceability 4, tests 6, design 6 of 10.
 * **Fix**: each fault has a test that failed first where that was possible; documents and tags corrected.
 * **Rule**: before a stage is called done, someone who did not write it reviews code and documents, and gets no conclusions from us.
+
+## 2026-12-27: Login details in public repositories, and a checklist that judges itself
+
+* **Category**: `process-gap`
+* **Seen**: the `inav` repository, public, held the test board's address, user and password; `cubie-a5e` a Wi-Fi network name. The first-flight checklist of the stopped code still said "100% Complete".
+* **Which check should have caught it**: none existed for either.
+* **Fix**: removed from the branches; older commits still hold them, so the board needs a new password. `docs/FLIGHT_READY.md` lists what must be true with its proof, and `tools/check_status.py` decides ([SPEC-FLIGHT-23], [SPEC-FLIGHT-24]). Its first run found that the 4 kHz IMU measurement is older than the SPI driver in use.
+* **Also**: ctest forgets its last results when somebody only lists the tests; the script keeps its own copy with the source it belongs to.

@@ -1,0 +1,116 @@
+# Flight-ready checklist
+<!-- @impl [SPEC-FLIGHT-23] docs/SPECIFICATION.md: what must be true before a flight, and the proof. -->
+
+What works, what does not, and what is missing before the aircraft may fly. This file does not say "done": **`tools/check_status.py` does**, from the proof in each row.
+
+```bash
+python3 flight/tools/check_status.py .          # state of every row, from the last test run
+python3 flight/tools/check_status.py . --run    # runs the tests first
+```
+
+| Proof | Counts when |
+| :--- | :--- |
+| `test <repo>:<name>` | the test exists and passed in its last run |
+| `board <date> <repo>@<commit> <files>` | it was measured on the board, and the code in those files is the same today (comments may differ). Otherwise the row is **old**: measure again |
+| `doc <repo>:<file>` | the document exists. Whether it is right is for the second look |
+| `person <date> <name>` | a person did it by hand |
+| `open` | nothing shows it yet |
+
+**Second look**: who checked the row without having written the code, given no conclusions from us, and when. `-` means nobody. An AI session that did not write the code may do gates 0 to 2; gates 3 and 4 need a person at the aircraft.
+
+**A gate is passed when every row is proven and has a second look. No step to the next gate before that. Flight-ready means gates 0 to 4.**
+
+## Gate 0: design documents
+
+| ID | Must exist and be right | Proof | Second look |
+| :--- | :--- | :--- | :--- |
+| D1 | Architecture: which processor does what, who waits for whom | `doc inav-real:docs/ARCHITECTURE.md` | - |
+| D2 | Requirements of the flight program | `doc inav-real:docs/SPECIFICATION.md` | - |
+| D3 | Direction, units, signs and packet layouts | `doc flight:docs/SPECIFICATION.md` | - |
+| D4 | Gyro filters: what was chosen and why | `doc inav-real:docs/GYRO_FILTERS.md` | - |
+| D5 | Motor path: INAV, E902, FPGA, ESC; every way the motors stop, and how they may start again | `open` | - |
+| D6 | RC path from the receiver to INAV, and what each loss does | `open` | - |
+| D7 | Failsafe: settings, and what happens for each single and double loss | `open` | - |
+| D8 | Start-up and restart: order of E902, FPGA and Linux; what happens after a crash of each | `open` | - |
+| D9 | Logging without holding up the flight thread | `open` | - |
+| D10 | Wiring, power and mounting of the real aircraft, axes of IMU and compass included | `open` | - |
+
+## Gate 1: the flight program on a PC
+
+| ID | Must be true | Proof | Second look |
+| :--- | :--- | :--- | :--- |
+| P1 | INAV and Betaflight are the pinned originals | `test inav-real:inav_unchanged` `test inav-real:betaflight_unchanged` | - |
+| P2 | INAV uses our sensor and motor connection, not its fake sensors | `test inav-real:inav_uses_our_drivers` | - |
+| P3 | Sticks move the aircraft the right way on every axis | `test inav-real:fly_axes` `test inav-real:fly_sticks` | - |
+| P4 | Holds position, with wind too | `test inav-real:fly_hover` `test inav-real:fly_wind` | - |
+| P5 | Returns home, by switch and after lost RC; a short gap in RC does nothing | `test inav-real:fly_rth` `test inav-real:fly_rc_loss` `test inav-real:fly_rc_loss_short` | - |
+| P6 | Lost GPS, lost compass, and GPS with RC lost | `test inav-real:fly_gps_loss` `test inav-real:fly_mag_loss` `test inav-real:fly_gps_and_rc_loss` | - |
+| P7 | A lost, frozen or stuck IMU stops the motors | `test inav-real:fly_imu_loss` `test inav-real:fly_imu_frozen` `test inav-real:fly_imu_stuck` | - |
+| P8 | A Linux pause, bad packets and bad numbers do no harm | `test inav-real:fly_stall` `test inav-real:fly_bad_packets` `test inav-real:fly_bad_values` | - |
+| P9 | Refuses to arm when it must | `test inav-real:fly_no_arm` | - |
+| P10 | C++ filters equal the originals, in unit tests, in flight and on a recording | `test inav-real:unit_tests` `test inav-real:filters_check` `test inav-real:filters_check_all` `test inav-real:replay_flight` | - |
+| P11 | Settings survive a restart; settings that can not fly are put right | `test inav-real:ground_settings` `test inav-real:filters_bad_settings` | - |
+| P12 | A ground station can neither end nor hold up the program | `test inav-real:ground_disconnect` `test inav-real:ground_silent_client` | - |
+| P13 | Every task's time and the path from IMU to motor command are recorded | `test inav-real:trace_is_complete` | - |
+| P18 | A lost IMU packet is counted, and does no harm | `test inav-real:fly_imu_dropped` | - |
+| P14 | Refuses to arm with INAV's default failsafe settings (land, throttle 1000) | `open` | - |
+| P15 | The settings file survives a power cut while it is written | `open` | - |
+| P16 | Everything INAV's Linux build leaves out is known: every `SITL_BUILD` read, each restored or accepted by the owner | `open` | - |
+| P17 | The aircraft's program contains no simulator (checked by hand 2026-12-27, needs a test) | `open` | - |
+
+## Gate 2: on the Cubie A7Z, no motors
+
+| ID | Must be true | Proof | Second look |
+| :--- | :--- | :--- | :--- |
+| B1 | E902 reads the IMU at 4 kHz, none lost with the CPUs busy | `board 2026-12-23 inav@21886bc src/target/cubie_e902,src/drivers/imu/icm42688p.hpp,src/drivers/imu/icm42688p_regs.hpp` `board 2026-12-23 AbstractX@fa389ae targets/allwinner_e902/src/spi.cpp,targets/allwinner_e906/src/gpio_irq.cpp` | - |
+| B2 | Compass at 10 Hz without errors | `board 2026-12-23 inav@21886bc src/target/cubie_e902,src/drivers/mag/hmc5883l.hpp` | - |
+| B3 | GPS at 8 Hz, none lost | `board 2026-12-23 inav@21886bc src/target/cubie_e902,src/drivers/gps/ublox_gps.hpp,src/drivers/gps/ubx_parser.hpp` | - |
+| B4 | Sensor packets reach the new flight program through shared memory | `open` | - |
+| B5 | The unit tests and simulated flights pass on the A7Z's processor | `open` | - |
+| B6 | IMU to motor command under full load: typical and worst time recorded, limit agreed | `open` | - |
+| B7 | A one-second stop of the storage does not delay the flight thread | `open` | - |
+| B8 | Flight thread has its priority, locked memory and its own core | `open` | - |
+| B9 | Turned by hand, the board shows the right roll, pitch and heading in INAV Configurator | `open` | - |
+| B10 | Compass and accelerometer calibrated; INAV refuses to arm without | `open` | - |
+| B11 | Starts by itself after power-on; behaves as D8 says when E902, FPGA or Linux stops | `open` | - |
+| B12 | 30 minutes with video running: nothing lost, temperature within limits | `open` | - |
+| B13 | The Configurator port can not be reached over the aircraft's Wi-Fi, or is protected | `open` | - |
+
+### Links and timing, all measured at the same time for 10 minutes with every CPU core busy
+| ID | Must be true | Proof | Second look |
+| :--- | :--- | :--- | :--- |
+| L1 | IMU chip to E902: no sample missed at 4 kHz | `open` | - |
+| L2 | E902 to INAV: no packet lost, for IMU, compass, GPS and RC; counted at both ends and compared | `open` | - |
+| L3 | INAV to E902: no motor packet lost; counted at both ends and compared | `open` | - |
+| L4 | E902 to FPGA: no packet lost, no checksum error, no overflow; counted at both ends and compared | `open` | - |
+| L5 | FPGA to E902 (RC, motor speed): the same | `open` | - |
+| L6 | Each leg's time, typical and worst: IMU to E902, E902 to INAV, INAV, INAV to E902, E902 to FPGA. Limits written down before the measurement | `open` | - |
+| L7 | A packet damaged or dropped on purpose on each link shows up in the count | `open` | - |
+
+## Gate 3: motors, props off
+
+| ID | Must be true | Proof | Second look |
+| :--- | :--- | :--- | :--- |
+| M1 | Motor commands go from INAV through E902 and FPGA to a real ESC | `open` | - |
+| M2 | Each motor is the right one and turns the right way (1 and 4 clockwise seen from above) | `open` | - |
+| M3 | Motors stop within 20 ms, measured, when Linux stops, the E902 stops, or a cable is pulled | `open` | - |
+| M4 | The E902 never repeats a motor command by itself | `open` | - |
+| M5 | Motors start again after a stop only as D5 says | `open` | - |
+| M6 | Disarmed motors stand still with every setting that can be made | `open` | - |
+| M7 | A real receiver: ranges, switches, and what happens with the transmitter off | `open` | - |
+| M8 | The stop switch works at full throttle | `open` | - |
+| M9 | Battery voltage is measured, and a low battery warns | `open` | - |
+| M10 | Tilted by hand with low throttle, the motors push against the tilt on every axis | `open` | - |
+
+## Gate 4: first hover
+
+| ID | Must be true | Proof | Second look |
+| :--- | :--- | :--- | :--- |
+| F1 | Gates 0 to 3 passed with the same commits that are on the aircraft | `open` | - |
+| F2 | The owner decided: Betaflight's vibration notches on or off | `open` | - |
+| F3 | The flight log records gyro, sticks and motors, and was read back once | `open` | - |
+| F4 | Frame, screws, props and battery checked; balance point in the middle | `open` | - |
+| F5 | Place, distance to people and local rules are fine; someone stands by with the stop switch | `open` | - |
+
+## After the first hover
+Not needed for the first hover, but before relying on it: `failsafe_throttle` and `nav_mc_hover_thr` from the logged hover, notches checked with the logged gyro, return home tried on purpose, then lost RC on purpose.

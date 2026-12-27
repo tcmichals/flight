@@ -8,7 +8,7 @@ manifest, records which commits work together. The projects sit side by side as 
 | :--- | :--- | :--- |
 | `flight` | This repo: manifest, build glue, cross-repo tests, the guide | default |
 | `inav` | Chip drivers, the E902 program, and the rewritten flight code that real INAV replaces ([SPEC-FLIGHT-15]) | default |
-| `inav-real` | Real INAV run by AbstractX, moving to C++ part by part; the program that will fly. **On one PC only, no repository yet: `repo sync` does not bring it** | none |
+| `inav-real` | Real INAV run by AbstractX, moving to C++ part by part; the program that will fly. `main` of the `inav` repository; `inav` above is its branch `flight-abstractx-path` | default |
 | `iNavFlight/inav`, `betaflight/betaflight` | The originals at fixed commits, never edited; inside `inav-real/external` | default |
 | `AbstractX` | API, TLP bus, runtime, HAL, targets, examples, SpecTrace | default |
 | `abstractx-fpga` | FPGA IP | default |
@@ -16,6 +16,8 @@ manifest, records which commits work together. The projects sit side by side as 
 | `buildroot` | Upstream Buildroot | linux |
 | `linux-cubie` | The kernel | linux |
 | `cubie-a5e` | Buildroot out-of-tree and Linux development | linux |
+
+**What works and may it fly?** [docs/FLIGHT_READY.md](docs/FLIGHT_READY.md), judged by `tools/check_status.py`. How we got here and what not to repeat, with the triage of the old code: [docs/LESSONS.md](docs/LESSONS.md).
 
 New here? Read [docs/SPECIFICATION.md](docs/SPECIFICATION.md) from [SPEC-FLIGHT-15] on, then `TODO.md`. Where each piece of INAV and Betaflight code came from and why: [docs/UPSTREAM_ORIGINS.md](docs/UPSTREAM_ORIGINS.md). Known faults of the Pico boards: [docs/PICO_ISSUES.md](docs/PICO_ISSUES.md).
 
@@ -49,7 +51,7 @@ Updated 2026-12-27. The current target is the Cubie A7Z; ESP32, Pico and the QMT
 | Part | State |
 | :--- | :--- |
 | SITL | `cmake --workflow --preset sitl` passes with the pinned commits |
-| IMU on the A7Z's E902 | 4 kHz (4,036 samples a second), none lost in 6 runs of 39 s with 7 cores busy |
+| IMU on the A7Z's E902 | 4 kHz (4,036 samples a second), none lost in 6 runs of 39 s with 7 cores busy. Measured before the SPI driver changed on 2026-12-25: to be repeated |
 | E902 to INAV on Linux | shared memory: at most 0.25 ms late with 7 cores busy; RPMsg, still INAV's default: 3.1 ms |
 | Compass | 10 Hz, no errors |
 | GPS | u-blox 8 at 8 Hz, no samples lost |
@@ -57,7 +59,7 @@ Updated 2026-12-27. The current target is the Cubie A7Z; ESP32, Pico and the QMT
 | Arming, failsafe, RC | in INAV and tested on the A7Z with RC packets made on the board; no real receiver yet |
 | FPGA (`abstractx-fpga`) | Tang Nano 20K on the A7Z (2026-12-25): link, registers and LED strip work on the board; motors and RC in simulation only, no ESC or receiver yet. Tang Primer 25K: never loaded on a board |
 | E902 to FPGA link | dual SPI at 10 MHz, 230 us round trip (AbstractX `fpga_link_app`); not used by INAV's E902 program yet |
-| Flight code | real INAV 9.1.1 runs under AbstractX's scheduler and passes 17 simulated flights on a PC; its gyro filters are C++ now, equal to the original bit for bit when given its FFT ([SPEC-FLIGHT-15], [SPEC-FLIGHT-18]). In `inav-real`, which has no repository yet. Never run on the A7Z |
+| Flight code | real INAV 9.1.1 runs under AbstractX's scheduler and passes 18 simulated flights on a PC; its gyro filters are C++ now, equal to the original bit for bit when given its FFT ([SPEC-FLIGHT-15], [SPEC-FLIGHT-18]). In `inav-real`. Never run on the A7Z |
 | Vibration notches | INAV's Linux build has none; ours use Betaflight's method and were better than INAV's in 9 of 9 test signals. No real flight data yet |
 | Flying | not yet: sensor packets do not reach the new program, no motor output on the A7Z, and no RC from the FPGA |
 

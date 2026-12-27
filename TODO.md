@@ -14,7 +14,9 @@ The stages and what ends each one are in `inav/PLAN.md`. Work on the rewritten f
 5. [ ] Stage 5: first flights on plain INAV.
 6. [ ] Stage 6: Betaflight features, one patch each.
 
-Owner to decide: the name and GitHub home of the new project; which Betaflight features matter most.
+What must be true before a flight is in `docs/FLIGHT_READY.md`; this list holds the work.
+
+Owner to decide: which Betaflight features matter most.
 
 ## Cubie A7Z (the current target, [SPEC-FLIGHT-13])
 - [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
@@ -40,7 +42,16 @@ Owner to decide: the name and GitHub home of the new project; which Betaflight f
 - [ ] Check the notch settings with a gyro recording from the real aircraft.
 - [ ] Motor speed from the FPGA into an RPM filter.
 - [ ] Owner: send the faults in `inav-real/docs/INAV_ISSUES.md` to INAV as pull requests?
-- [ ] Owner: name and GitHub repository for `inav-real`; then its entry in `default.xml`.
+- [x] `inav-real` is `main` of the `inav` repository and in `default.xml` (owner, 2026-12-27).
+- [ ] Owner: new password on the test board; the old one is in the public history of `inav`.
+- [ ] Guided checkout in AbstractX Studio ([SPEC-FLIGHT-25]), in this order:
+  - [ ] The flight program puts its packet counters into the profiler stream (it already sends every task's time and IMU to motor command; the counters are printed by the simulator only); the E902 passes on its own and the FPGA link's (`fpga_link.hpp` counts already: not sent, bad checksum, FPGA errors).
+  - [ ] One Python script for each system, run against the simulator as a test.
+  - [ ] The Studio plugin that shows them. `inav/tools/studio_plugin` has a 3D view, gimbals and sensor pages to reuse; it judges nothing.
+  - [ ] The same on the A7Z with simulated sensors, then with real ones.
+- [ ] Measure row B1 again: the E902's SPI driver changed on 2026-12-25.
+- [ ] Second look at every row of gates 0 and 1 in `docs/FLIGHT_READY.md`.
+- [ ] Pin ArduPilot's source and compare ([SPEC-FLIGHT-22]).
 - [ ] Issue lists like `docs/PICO_ISSUES.md` for the Cubie A7Z and the ESP32-P4 ([SPEC-FLIGHT-21]).
 - [ ] Compare the u-blox GPS driver with INAV's, then change its marks from `unchecked` ([SPEC-FLIGHT-19]).
 - [ ] After the first flight: ST time-of-flight sensor looking down (owner, 2026-12-26). INAV 9.1.1 has drivers for VL53L0X (2.5 m) and VL53L1X (3 m), but `estimationCalculateAGL()` uses the distance only when a barometer works too, so it needs a small patch here.
