@@ -17,7 +17,7 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 ## Cubie A7Z (the current target, [SPEC-FLIGHT-13])
 - [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
 - [x] GPS: u-blox 8 at 8 Hz, none lost (2026-12-23); UART4 receives by interrupt, [SPEC-E902-HAL-02].
-- [ ] E902 memory: 6,128 of 131,072 bytes free. Measure the real stack use; the profiler buffers (12 KB) are the first candidate, kept for now (owner, 2026-12-23).
+- [ ] E902 memory: 5,488 of 131,072 bytes free (2026-12-26, before the FPGA link is added to `inav_e902`). Measure the real stack use; the profiler buffers (12 KB) are the first candidate, kept for now (owner, 2026-12-23).
 - [x] Linux against the E902 on the same IMU (2026-12-23, AbstractX `engineering_log.md`, `apps/imu_latency_app`): the E902 missed nothing up to 8 kHz; Linux alone is about 50 us faster but misses samples at 8 kHz under load. E902 CPU use at 1 kHz since cut from 18 % to 12 %.
 - [ ] Flight setup on the A7Z: keep `schedutil` and heat protection (owner, 2026-12-23: temperature must be supported), one core for the flight loop. With the IMU through shared memory the governor made no difference in 4 s runs; confirm with a longer run.
 - [x] IMU at INAV's 4 kHz: `inav_e902` ran at 4 kHz with GPS and compass, 22 % of the E902 busy, 0 of 32,286 samples lost with 7 Linux cores loaded (2026-12-23).
@@ -25,7 +25,10 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 - [ ] Make shared memory INAV's default on the A7Z (owner to decide). Find why both links are about 0.5 ms late on an idle board.
 - [ ] Carrier board for the A7Z, the Primer 25K module and the IMU (`abstractx-fpga/hw/primer25k/CARRIER.md`): the A7Z's measurements, the IMU breakout, stacked or side by side.
 - [ ] E902 reads RC from the FPGA; motor output through the FPGA.
-- [ ] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL (no FPGA is connected yet).
+- [x] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL: `sim_test_e902_fpga_cosim` in AbstractX (2026-12-24). A Tang Nano 20K is connected to the A7Z.
+- [ ] AbstractX: `test_fpga_link_wire` does not link in a Debug build (undefined `hal::spi2()`, `hal::Timer::get_ticks()`), so CI's "Static checks" fails since `b56f274`. Optimized builds link.
+- [ ] `abstractx-fpga`: the pin is on branch `rc-decoder`; its `main` is still at `ef10493`. Owner to merge.
+- [ ] Tang Nano 20K or Primer 25K on the A7Z: [SPEC-FLIGHT-13] names the Primer 25K, the bench uses the Nano 20K. Owner to decide.
 - [ ] Start the E902 after boot without a manual step.
 
 ## INAV on AbstractX

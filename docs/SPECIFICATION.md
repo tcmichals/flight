@@ -168,8 +168,8 @@
 * **Why**: owner's decisions, 2026-12-21 (A7Z replaces the A5E, which runs too hot) and 2026-12-23 (`abstractx-fpga` is its motor and RC path; ESP32, Pico and QMTECH are the goal after it).
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
-* **State (2026-12-23)**: `abstractx-fpga` builds a Primer 25K bitstream (`hw/primer25k`) and has the motor timeout, 20 ms (`[SPEC-FAB-11]` there, owner to confirm). Tested in simulation only; no FPGA is connected yet.
-* **Not implemented yet**: a pin for `INT_REQ` on the A7Z header; use of the FPGA in inav's E902 program (RC, motors), so inav's Linux program has no motor output. inav runs on the A7Z's Linux and E902 with real sensors, arming and failsafe, on the bench only.
+* **State (2026-12-26)**: `abstractx-fpga` builds a Primer 25K bitstream (`hw/primer25k`) and has the motor timeout, 20 ms (`[SPEC-FAB-11]` there, owner to confirm). The Primer 25K has not been loaded. A Tang Nano 20K is connected to the A7Z instead: the E902 link runs at 10 MHz with `INT_REQ` on header pin 37, and system registers and the LED strip work. The motor timeout and RC are tested in simulation only; no ESC or receiver is connected.
+* **Not implemented yet**: use of the FPGA in inav's E902 program (RC, motors), so inav's Linux program has no motor output. inav runs on the A7Z's Linux and E902 with real sensors, arming and failsafe, on the bench only.
 
 ### `[SPEC-FLIGHT-14]` The FPGA Simulation Is Part of the Tested Set
 * **Requirement**: `ctest --preset fpga` runs `abstractx-fpga`'s own tests from this workspace: the whole design under Verilator over SPI and AXI, and every registered cocotb block test, one ctest entry each. It must pass before the `abstractx-fpga` pin moves, and before a pin of a project that changes the FPGA link moves.
@@ -177,4 +177,4 @@
 * **Why**: `abstractx-fpga` was pinned but no command here ran its tests, so a pin said nothing about it (2026-12-23).
 * **Verified by**: `cocotb-regression`
 * **Implementation Target**: `CMakeLists.txt`, `CMakePresets.json`
-* **Not implemented yet**: a test that joins AbstractX's E902 SPI driver to the RTL (`TODO.md`).
+* **Not implemented yet**: AbstractX's test of its E902 link code against this RTL (`sim_test_e902_fpga_cosim`) runs in AbstractX's own build, not from this workspace's presets.

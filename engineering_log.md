@@ -83,3 +83,9 @@
 * **Seen**: at 15:29 the kernel killed a browser process and then the Claude session. Work not committed survived; the session's temporary files did not.
 * **Cause**: about 110 compiler processes at once, 7 GB on a 10 GB PC. The last build command found asked for 10 jobs, so the high count is not explained.
 * **Rule until then**: few build jobs, inside a memory limit (`systemd-run --user --scope -p MemoryMax=6G`).
+
+## 2026-12-26: Test runs failed for reasons outside the code
+
+* **Category**: `process-gap`
+* **`fpga-design`, fresh checkout**: `uv` made `.venv` from OSS CAD Suite's Python (`tabbypy3`), which does not start outside that suite (`libpython3.11.so.1.0` missing). Works with `UV_PYTHON=/usr/bin/python3` and the broken `.venv` removed. Not fixed in `CMakeLists.txt` yet.
+* **AbstractX RTL tests**: compiling the Verilator model counts against their 60 s limit. With other suites on the same 4 cores, 11 of 11 ran out of time; the killed compiles left broken files that failed the next run. Passed after removing those build folders and running with `MAKEFLAGS=-j2`, though two took 55 and 57 s.

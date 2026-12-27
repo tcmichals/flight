@@ -39,7 +39,7 @@ projects on the pinned commit. To record what is checked out as new pins: `repo 
 
 ## Status
 
-Updated 2026-12-23. The current target is the Cubie A7Z; ESP32, Pico and the QMTECH Zynq come later.
+Updated 2026-12-26. The current target is the Cubie A7Z; ESP32, Pico and the QMTECH Zynq come later.
 
 | Part | State |
 | :--- | :--- |
@@ -48,9 +48,10 @@ Updated 2026-12-23. The current target is the Cubie A7Z; ESP32, Pico and the QMT
 | E902 to INAV on Linux | shared memory: at most 0.25 ms late with 7 cores busy; RPMsg, still INAV's default: 3.1 ms |
 | Compass | 10 Hz, no errors |
 | GPS | u-blox 8 at 8 Hz, no samples lost |
-| E902 memory | 124,944 of 131,072 bytes used, 8 KB stack included: 6,128 free |
+| E902 memory | 125,584 of 131,072 bytes used, 8 KB stack included: 5,488 free (built 2026-12-26, not run) |
 | Arming, failsafe, RC | in INAV and tested on the A7Z with RC packets made on the board; no real receiver yet |
-| FPGA (`abstractx-fpga`) | passes in simulation, RC decoder included; the Tang Primer 25K build fits at 50 MHz; never loaded on a board |
+| FPGA (`abstractx-fpga`) | Tang Nano 20K on the A7Z (2026-12-25): link, registers and LED strip work on the board; motors and RC in simulation only, no ESC or receiver yet. Tang Primer 25K: never loaded on a board |
+| E902 to FPGA link | dual SPI at 10 MHz, 230 us round trip (AbstractX `fpga_link_app`); not used by INAV's E902 program yet |
 | Flying | not yet: no motor output on the A7Z, and no RC from the FPGA |
 
 The E902 and INAV have to be started by hand after each boot (`inav/README.md` has the commands). Open work is in [TODO.md](TODO.md).
