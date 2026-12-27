@@ -24,3 +24,4 @@ Each project has its own `AGENTS.md` or `CLAUDE.md`: follow it when working in t
 - Commits use `Tim Michals <tcmichals@gmail.com>` and carry no `Co-Authored-By` or other AI trailers.
 - Before work: `docs/FLIGHT_READY.md` and `docs/LESSONS.md`. Never write "done", "complete" or "100 %" about the aircraft; add the proof to the row and run `tools/check_status.py <workspace>` ([SPEC-FLIGHT-23]).
 - No passwords or Wi-Fi names in any file ([SPEC-FLIGHT-24]).
+- A saved recording (`.ctf`) to look at: `.agents/skills/recording-review/SKILL.md`.
