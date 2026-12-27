@@ -8,7 +8,7 @@ manifest, records which commits work together. The projects sit side by side as 
 | :--- | :--- | :--- |
 | `flight` | This repo: manifest, build glue, cross-repo tests, the guide | default |
 | `inav` | Chip drivers, the E902 program, and the rewritten flight code that real INAV replaces ([SPEC-FLIGHT-15]) | default |
-| `inav-real` | Real INAV run by AbstractX, moving to C++ part by part; the program that will fly. `main` of the `inav` repository; `inav` above is its branch `flight-abstractx-path` | default |
+| `inav-real` | Real INAV run by AbstractX, moving to C++ part by part; the program that will fly. `main` of the `inav` repository; `inav` above is its branch `flight-abstractx-path`, which this program no longer needs to build | default |
 | `iNavFlight/inav`, `betaflight/betaflight` | The originals at fixed commits, never edited; inside `inav-real/external` | default |
 | `AbstractX` | API, TLP bus, runtime, HAL, targets, examples, SpecTrace | default |
 | `abstractx-fpga` | FPGA IP | default |

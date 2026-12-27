@@ -30,7 +30,7 @@ INAV_TRACE=/tmp/flight.ctf sh test/run_scenario.sh build/inav/bin/SITL.elf hover
 python3 tools/read_trace.py /tmp/flight.ctf                         # how long each INAV task took
 python3 tools/get_blackbox.py /tmp/flight.ctf /tmp                  # the blackbox log, for INAV Blackbox Explorer
 ```
-All flights are in `sim/scenarios.cpp`; the list at its end has the names.
+The flights are in `sim/flights_*.cpp`, in four groups (nothing wrong, the pilot's side, sensors, the link to the E902); the list at the end of each file has the names.
 
 ## 4. See the state
 ```bash

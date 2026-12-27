@@ -4,6 +4,40 @@ Made by `tools/upstream.py table`. Do not edit.
 
 | Function | From | State | Requirement | Why | Ours |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `blackboxWrite` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `blackboxPrint` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `blackboxDeviceFlush` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `blackboxDeviceFlushForce` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `blackboxDeviceOpen` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `blackboxDeviceClose` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `isBlackboxDeviceWorking` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `blackboxReplenishHeaderBudget` | inav `blackbox/blackbox_io.c` | different | SPEC-IR-23 | device FILE goes into the recording | `src/blackbox_to_recording.c` |
+| `mspFcProcessCommand` | inav `fc/fc_msp.c` | different | SPEC-IR-12 | while armed only questions pass; INAV's function does the rest | `src/ground_messages.c` |
+| `cliEnter` | inav `fc/cli.c` | different | SPEC-IR-12 | not while armed; INAV looks when '#' comes, and opens the console 100 ms later | `src/ground_messages.c` |
+| `serialPassthrough` | inav `io/serial.c` | dropped | SPEC-IR-12 | a loop without end; the console's command would stop the flight thread too | `src/ground_messages.c` |
+| `systemResetToBootloader` | inav `target/SITL/target.c` | different | SPEC-IR-12 | no boot loader here; INAV's version ends the program, this one starts it again | `src/ground_messages.c` |
+| `simXPlaneInit` | inav `target/SITL/sim/xplane.c` | dropped | SPEC-IR-14 | it would feed INAV with a simulator's data | `src/ground_messages.c` |
+| `simXPlaneClose` | inav `target/SITL/sim/xplane.c` | dropped | SPEC-IR-14 | it would feed INAV with a simulator's data | `src/ground_messages.c` |
+| `simRealFlightInit` | inav `target/SITL/sim/realFlight.c` | dropped | SPEC-IR-14 | the same | `src/ground_messages.c` |
+| `simRealFlightClose` | inav `target/SITL/sim/realFlight.c` | dropped | SPEC-IR-14 | the same | `src/ground_messages.c` |
+| `tcpReConfigure` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | a port that is taken ends the program; one address only | `src/ground_ports.c` |
+| `tcpOpen` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | a port that is taken ends the program; one address only | `src/ground_ports.c` |
+| `tcpReceiveThread` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | a port that is taken ends the program; one address only | `src/ground_ports.c` |
+| `tcpReceive` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | a port that is taken ends the program; one address only | `src/ground_ports.c` |
+| `tcpReceiveBytes` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | no lock; a full buffer waits instead of being overwritten | `src/ground_ports.c` |
+| `tcpReceiveBytesEx` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | no lock; a full buffer waits instead of being overwritten | `src/ground_ports.c` |
+| `tcpRead` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | no lock; a full buffer waits instead of being overwritten | `src/ground_ports.c` |
+| `tcpTotalRxBytesWaiting` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | no lock; a full buffer waits instead of being overwritten | `src/ground_ports.c` |
+| `tcpRXBytesFree` | inav `drivers/serial_tcp.c` | different | SPEC-IR-36 | no lock; a full buffer waits instead of being overwritten | `src/ground_ports.c` |
+| `tcpWritBuf` | inav `drivers/serial_tcp.c` | different | SPEC-IR-12 | never waits; what does not fit is lost | `src/ground_ports.c` |
+| `tcpWrite` | inav `drivers/serial_tcp.c` | different | SPEC-IR-12 | never waits; what does not fit is lost | `src/ground_ports.c` |
+| `tcpTotalTxBytesFree` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | answers for INAV | `src/ground_ports.c` |
+| `isTcpTransmitBufferEmpty` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | answers for INAV | `src/ground_ports.c` |
+| `tcpIsConnected` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | answers for INAV | `src/ground_ports.c` |
+| `getTcpPortIndex` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | answers for INAV | `src/ground_ports.c` |
+| `tcpSetBaudRate` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | nothing to do on a network port | `src/ground_ports.c` |
+| `tcpSetMode` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | nothing to do on a network port | `src/ground_ports.c` |
+| `tcpSetOptions` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | nothing to do on a network port | `src/ground_ports.c` |
 | `pt1FilterInit` | inav `common/filter.c` | same | SPEC-IR-07 | main low pass | `src/gyro_filters.hpp` |
 | `pt1FilterApply` | inav `common/filter.c` | same | SPEC-IR-07 | main low pass | `src/gyro_filters.hpp` |
 | `pt1FilterUpdateCutoff` | inav `common/filter.c` | same | SPEC-IR-07 | main low pass | `src/gyro_filters.hpp` |
@@ -38,7 +72,10 @@ Made by `tools/upstream.py table`. Do not edit.
 | `gpsFakeHandle` | inav `io/gps_fake.c` | different | SPEC-IR-02 | values come from GPS packets | `src/inav_glue.c` |
 | `writeMotors` | inav `flight/mixer.c` | different | SPEC-IR-02 | scales motor[] to DShot and sends a packet; INAV's Linux version is empty | `src/inav_glue.c` |
 | `lockMainPID` | inav `target/SITL/target.c` | different | SPEC-IR-02 | always true, one thread runs everything | `src/inav_glue.c` |
-| `tcpWritBuf` | inav `drivers/serial_tcp.c` | same | SPEC-IR-12 | INAV's function runs, only the send() inside it never waits | `src/inav_glue.c` |
+| `isHardwareHealthy` | inav `sensors/diagnostics.c` | different | SPEC-IR-24 | also false for a dead IMU axis | `src/inav_glue.c` |
+| `compassUpdate` | inav `sensors/compass.c` | different | SPEC-IR-22 | INAV's function runs, then its own calibration check is put back | `src/inav_glue.c` |
+| `adcGetChannel` | inav `drivers/adc.c` | different | SPEC-IR-31 | values come from battery packets, 0 when they stop | `src/inav_glue.c` |
+| `calculateThrottleCompensationFactor` | inav `sensors/battery.c` | different | SPEC-IR-31 | 1 without a battery reading; INAV divides by the voltage | `src/inav_glue.c` |
 | `getCheckFuncInfo` | inav `scheduler/scheduler.c` | same | SPEC-IR-03 | INAV's CLI, Configurator and tasks call them | `src/scheduler_abx.c` |
 | `getTaskInfo` | inav `scheduler/scheduler.c` | same | SPEC-IR-03 | INAV's CLI, Configurator and tasks call them | `src/scheduler_abx.c` |
 | `rescheduleTask` | inav `scheduler/scheduler.c` | same | SPEC-IR-03 | INAV's CLI, Configurator and tasks call them | `src/scheduler_abx.c` |
@@ -55,6 +92,11 @@ Made by `tools/upstream.py table`. Do not edit.
 | `queueRemove` | inav `scheduler/scheduler.c` | dropped | SPEC-IR-03 | no queue | `src/scheduler_abx.c` |
 | `queueFirst` | inav `scheduler/scheduler.c` | dropped | SPEC-IR-03 | no queue | `src/scheduler_abx.c` |
 | `queueNext` | inav `scheduler/scheduler.c` | dropped | SPEC-IR-03 | no queue | `src/scheduler_abx.c` |
+| `configFileSetPath` | inav `config/config_streamer_file.c` | different | SPEC-IR-26 | written by a second thread, replaced whole; read only once | `src/settings_file_inav.c` |
+| `config_streamer_impl_unlock` | inav `config/config_streamer_file.c` | different | SPEC-IR-26 | written by a second thread, replaced whole; read only once | `src/settings_file_inav.c` |
+| `config_streamer_impl_lock` | inav `config/config_streamer_file.c` | different | SPEC-IR-26 | written by a second thread, replaced whole; read only once | `src/settings_file_inav.c` |
+| `config_streamer_impl_write_word` | inav `config/config_streamer_file.c` | different | SPEC-IR-26 | written by a second thread, replaced whole; read only once | `src/settings_file_inav.c` |
+| `systemReset` | inav `target/SITL/target.c` | different | SPEC-IR-26 | waits for the settings file first | `src/settings_file_inav.c` |
 | `svfNotchInit` | betaflight `common/filter.c` | same | SPEC-IR-09 | a notch that stays exact while its frequency moves; the sine comes from the C library, Betaflight's is an approximation | `src/steady_notch.hpp` |
 | `svfNotchUpdate` | betaflight `common/filter.c` | same | SPEC-IR-09 | a notch that stays exact while its frequency moves; the sine comes from the C library, Betaflight's is an approximation | `src/steady_notch.hpp` |
 | `svfNotchApply` | betaflight `common/filter.c` | same | SPEC-IR-09 | a notch that stays exact while its frequency moves; the sine comes from the C library, Betaflight's is an approximation | `src/steady_notch.hpp` |
@@ -73,15 +115,15 @@ Made by `tools/upstream.py table`. Do not edit.
 | `resetMaxFFT` | betaflight `flight/dyn_notch_filter.c` | dropped | SPEC-IR-09 | for the on-screen display, and for loops slower than 2 kHz | `src/steady_notch.hpp` |
 | `isDynNotchActive` | betaflight `flight/dyn_notch_filter.c` | dropped | SPEC-IR-09 | for the on-screen display, and for loops slower than 2 kHz | `src/steady_notch.hpp` |
 | `dynNotchUpdateRateSupported` | betaflight `flight/dyn_notch_filter.c` | dropped | SPEC-IR-09 | for the on-screen display, and for loops slower than 2 kHz | `src/steady_notch.hpp` |
-| `gpsConfigure` | inav `io/gps_ublox.c` | unchecked | SPEC-DRV-02 | receiver set-up and restart after silence | `drivers/gps/ublox_gps.hpp` |
-| `gpsProtocolStateThread` | inav `io/gps_ublox.c` | unchecked | SPEC-DRV-02 | receiver set-up and restart after silence | `drivers/gps/ublox_gps.hpp` |
-| `gpsNewFrameUBLOX` | inav `io/gps_ublox.c` | unchecked | SPEC-DRV-02 | reads the receiver's messages | `drivers/gps/ubx_parser.hpp` |
-| `gpsParseFrameUBLOX` | inav `io/gps_ublox.c` | unchecked | SPEC-DRV-02 | reads the receiver's messages | `drivers/gps/ubx_parser.hpp` |
-| `gpsMapFixType` | inav `io/gps_ublox.c` | unchecked | SPEC-DRV-02 | reads the receiver's messages | `drivers/gps/ubx_parser.hpp` |
-| `icm42605AccAndGyroInit` | inav `drivers/accgyro/accgyro_icm42605.c` | different | SPEC-DRV-01 | same registers, order, values and delays; a soft reset comes first | `drivers/imu/icm42688p.hpp` |
-| `icm42605AccRead` | inav `drivers/accgyro/accgyro_icm42605.c` | different | SPEC-DRV-01 | one read for temperature, acc and gyro, so they belong to the same moment | `drivers/imu/icm42688p.hpp` |
-| `icm42605GyroRead` | inav `drivers/accgyro/accgyro_icm42605.c` | different | SPEC-DRV-01 | one read for temperature, acc and gyro, so they belong to the same moment | `drivers/imu/icm42688p.hpp` |
-| `icm42605DeviceDetect` | inav `drivers/accgyro/accgyro_icm42605.c` | unchecked | SPEC-DRV-01 | finds the chip; ours asks once | `drivers/imu/icm42688p.hpp` |
-| `deviceDetect` | inav `drivers/compass/compass_hmc5883l.c` | same | SPEC-DRV-03 | the compass on the A7Z; waits do not block | `drivers/mag/hmc5883l.hpp` |
-| `hmc5883lInit` | inav `drivers/compass/compass_hmc5883l.c` | same | SPEC-DRV-03 | the compass on the A7Z; waits do not block | `drivers/mag/hmc5883l.hpp` |
-| `hmc5883lRead` | inav `drivers/compass/compass_hmc5883l.c` | same | SPEC-DRV-03 | the compass on the A7Z; waits do not block | `drivers/mag/hmc5883l.hpp` |
+| `deviceDetect` | inav `drivers/compass/compass_hmc5883l.c` | same | SPEC-IR-37 | the compass on the A7Z; waits do not block | `board/cubie_e902/drivers/hmc5883l.hpp` |
+| `hmc5883lInit` | inav `drivers/compass/compass_hmc5883l.c` | same | SPEC-IR-37 | the compass on the A7Z; waits do not block | `board/cubie_e902/drivers/hmc5883l.hpp` |
+| `hmc5883lRead` | inav `drivers/compass/compass_hmc5883l.c` | same | SPEC-IR-37 | the compass on the A7Z; waits do not block | `board/cubie_e902/drivers/hmc5883l.hpp` |
+| `icm42605AccAndGyroInit` | inav `drivers/accgyro/accgyro_icm42605.c` | different | SPEC-IR-37 | same registers, order, values and delays; a soft reset comes first | `board/cubie_e902/drivers/icm42688p.hpp` |
+| `icm42605AccRead` | inav `drivers/accgyro/accgyro_icm42605.c` | different | SPEC-IR-37 | one read for temperature, acc and gyro, so they belong to the same moment | `board/cubie_e902/drivers/icm42688p.hpp` |
+| `icm42605GyroRead` | inav `drivers/accgyro/accgyro_icm42605.c` | different | SPEC-IR-37 | one read for temperature, acc and gyro, so they belong to the same moment | `board/cubie_e902/drivers/icm42688p.hpp` |
+| `icm42605DeviceDetect` | inav `drivers/accgyro/accgyro_icm42605.c` | unchecked | SPEC-IR-37 | finds the chip; ours asks once | `board/cubie_e902/drivers/icm42688p.hpp` |
+| `gpsConfigure` | inav `io/gps_ublox.c` | unchecked | SPEC-IR-37 | receiver set-up and restart after silence | `board/cubie_e902/drivers/ublox_gps.hpp` |
+| `gpsProtocolStateThread` | inav `io/gps_ublox.c` | unchecked | SPEC-IR-37 | receiver set-up and restart after silence | `board/cubie_e902/drivers/ublox_gps.hpp` |
+| `gpsNewFrameUBLOX` | inav `io/gps_ublox.c` | unchecked | SPEC-IR-37 | reads the receiver's messages | `board/cubie_e902/drivers/ubx_parser.hpp` |
+| `gpsParseFrameUBLOX` | inav `io/gps_ublox.c` | unchecked | SPEC-IR-37 | reads the receiver's messages | `board/cubie_e902/drivers/ubx_parser.hpp` |
+| `gpsMapFixType` | inav `io/gps_ublox.c` | unchecked | SPEC-IR-37 | reads the receiver's messages | `board/cubie_e902/drivers/ubx_parser.hpp` |

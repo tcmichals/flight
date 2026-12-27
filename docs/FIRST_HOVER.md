@@ -32,7 +32,7 @@ Most uncertain first. Before the board is back: build both programs for it, and 
 
 | # | What | Decides |
 | :--- | :--- | :--- |
-| 1 | Load the new E902 program (`inav-real/board/cubie_e902`); stack used; B1 again for 10 minutes | whether it runs at all: it never has. About 8.5 KB of its memory are free |
+| 1 | Load the new E902 program (`inav-real/board/cubie_e902`); stack used; B1 again for 10 minutes | whether it runs at all: it never has. About 9.5 KB of its memory are free |
 | 2 | **B14**: restart the E902 20 times, time to the first IMU packet | over 0.2 s: a restart in flight is a crash. Then a watchdog that stops the motors is the answer, not a restart |
 | 3 | B4, B9: INAV with real sensors, the board turned by hand, Configurator connected | the first real check of every sign and axis |
 | 4 | Real receiver at the FPGA (M7 needs no motors): transmitter off | six PWM wires, or a serial receiver that says when the transmitter is lost |

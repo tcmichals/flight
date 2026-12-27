@@ -29,9 +29,9 @@ One comment line above our code. The path starts at the project's `src/main`:
 From the workspace root:
 
 ```bash
-python3 inav-real/tools/upstream.py check --also inav/src/drivers          # marks are right; replaced INAV files are fully marked
-python3 inav-real/tools/upstream.py table --also inav/src/drivers > flight/docs/UPSTREAM_ORIGINS.md
-python3 inav-real/tools/upstream.py changes 9.2.0 --also inav/src/drivers  # what INAV 9.2.0 changes in functions we took
+python3 inav-real/tools/upstream.py check          # marks are right; replaced INAV files are fully marked
+python3 inav-real/tools/upstream.py table > flight/docs/UPSTREAM_ORIGINS.md
+python3 inav-real/tools/upstream.py changes 9.2.0  # what INAV 9.2.0 changes in functions we took
 python3 inav-real/tools/upstream.py changes TAG --project betaflight       # the same for Betaflight
 ```
 
