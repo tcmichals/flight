@@ -265,7 +265,7 @@
   | 3 | Compass (HMC5883L) | big-endian int16: 0/2/4 field x/y/z in sensor counts |
   | 6 | RC | little-endian uint16: 0 to 11, six channels in us |
   | 8 (proposal) | Battery, as the converter measures it | little-endian uint16, mV at the converter's inputs: 0 voltage signal (1/21 of the battery), 2 current signal (7.5 mV per ampere) |
-  | 7 | Motors, Linux to E902 | little-endian uint16: 0 to 7, DShot throttle of motors 1 to 4. 8: bit 0 set while INAV is armed. The time stamp is the one of the IMU sample behind it, in the E902's clock ([SPEC-IR-34] in `inav-real`) |
+  | 7 | Motors, Linux to E902 | little-endian uint16: 0 to 7, DShot throttle of motors 1 to 4. 8: bit 0 set while INAV is armed. Tag 9, from the E902, no payload: it holds the motors stopped; INAV disarms. The time stamp is the one of the IMU sample behind it, in the E902's clock ([SPEC-IR-34] in `inav-real`) |
 
   * **No barometer** (owner, 2026-12-26): the aircraft has none and `baro_hardware` is `NONE`. INAV takes height from GPS and the accelerometer.
     * Without GPS there is no height: no altitude hold, position hold or return home.
