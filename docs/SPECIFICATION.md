@@ -389,6 +389,7 @@
 ### `[SPEC-FLIGHT-27]` Open a Recording and Find the Problem
 * **Requirement**: Studio opens a saved recording ([SPEC-FLIGHT-26]) and shows it like live data, with stop, step and going back.
 * **Requirement**: a Python script reads the same file and lists the problems by time: control steps that came late, tasks that ran too long, lost and old packets, trace records lost, faults INAV reported. Each entry names the limit it broke. No problem found is said too, with what was looked at.
+* **Requirement (AI help, optional)**: an AI may explain the script's findings and suggest what to look at next. It gets the list of findings and short pieces of data, names the data it relies on, and never decides a checklist row, changes a setting or takes part in flight. Everything works without it. A recording holds GPS positions, so nothing leaves the PC before the user agrees.
 * **Why**: owner, 2026-12-27. Today Studio shows live data only, and `inav-real/tools/read_trace.py` prints times without judging them.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
