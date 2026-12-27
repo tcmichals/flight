@@ -26,7 +26,7 @@ Owner to decide: the name and GitHub home of the new project; which Betaflight f
 - [x] IMU samples to the flight thread through shared memory: prototype measured on the A7Z at 4 kHz, 57 us typical and 93 us worst with 7 cores loaded, against 146 and 390 us through RPMsg. In `inav` since 2026-12-23 (`--link shm`), with a kernel driver and its own device tree node: at most 0.25 ms late with 7 cores loaded, RPMsg 3.1 ms.
 - [x] INAV's tasks and IMU packet to motor command are in AbstractX's profiler (owner, 2026-12-26; `inav-real` [SPEC-IR-05]).
 - [ ] Stage 2, A7Z: record the whole path with the CPUs busy: IMU chip to Linux (measured 2026-12-23: 57 us, worst 90), INAV, then back to the motor pin. AbstractX's scheduler against INAV's own (`-DINAV_OWN_SCHEDULER=ON`, which has no per-task records yet).
-- [ ] AbstractX (needs the owner's OK to change): set the profiler's clock on Linux; make the CTF packet size match what the file sink writes.
+- [x] AbstractX: profiler clock on Linux and trace packet size (2026-12-27, `cb11971`).
 - [ ] Before stage 2: logging and saving off the flight thread ([SPEC-FLIGHT-20]), with the one-second storage stop test. INAV's waits and file writes were searched 2026-12-27: settings are saved only while disarmed, the network is fixed, the blackbox file is open.
 - [ ] AbstractX (needs the owner's OK to change): a trace file sink with its own writer thread.
 - [x] First C++ part, the gyro filters ([SPEC-FLIGHT-18]): done 2026-12-27 on the PC.
