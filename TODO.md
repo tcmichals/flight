@@ -36,7 +36,8 @@ Owner to decide: which Betaflight features matter most.
 - [x] INAV's Kalman gyro filter: written, tested, and left off because it did not help (`inav-real/docs/GYRO_FILTERS.md`).
 - [ ] Before motors (`inav-real/docs/SPECIFICATION.md`): pull the power while settings are saved ([SPEC-IR-26] is tested on a PC only); thread priority, locked memory and own core tried on the board (written, `INAV_REALTIME`); what restarts the program after a crash; the E902 must never repeat a motor command by itself; motors starting again in the air after a stop.
 - [ ] INAV's Configurator port answers anybody in the network without a password: keep it off the aircraft's Wi-Fi or protect it.
-- [ ] GPS jumps: owner, 2026-12-27: do what INAV does, no barometer. INAV has no check, so the aircraft follows (`inav-real` [SPEC-IR-25]). Owner to say whether that is accepted for position hold and return home too, or only for a first hover in angle mode.
+- [x] GPS jumps no longer take the aircraft along, without a barometer (`inav-real` [SPEC-IR-29]).
+- [ ] Record the real GPS standing still for 30 minutes and in a walk, and run it through `gps_check.hpp`: how often is a good position called false?
 - [ ] Dead roll or pitch gyro in flight: motors stay on, as in INAV (owner, 2026-12-27). Measure on the board how often a good chip repeats a value, then look again ([SPEC-IR-24]).
 - [ ] INAV's decoder can not read about 2 frames in a log of 45 s, also in INAV's own file on Linux: find out why.
 - [ ] Before the first hover (owner, 2026-12-27): battery voltage. After it: telemetry to the transmitter.
