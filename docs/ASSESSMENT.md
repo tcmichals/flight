@@ -1,7 +1,7 @@
 # Honest assessment: ours, INAV, Betaflight, ArduPilot
 <!-- @impl [SPEC-FLIGHT-22] docs/SPECIFICATION.md: read from source; what is not measured says so. -->
 
-2026-12-27. Read from the source of INAV 9.1.1 (`940b9281`), Betaflight 2026.12.2 (`f2dcc029`) and ArduPilot Copter 4.7.3 (`d9c5097c`). **Nothing was flown and ArduPilot was not run.** Written by the AI that also wrote much of our code, so it needs a second look like everything else.
+2026-12-27, state lines updated the same evening. Read from the source of INAV 9.1.1 (`940b9281`), Betaflight 2026.12.2 (`f2dcc029`) and ArduPilot Copter 4.7.3 (`d9c5097c`). **Nothing was flown and ArduPilot was not run.** Written by the AI that also wrote much of our code, so it needs a second look like everything else.
 
 ## The verdict
 **Today ours is behind all three.** It is INAV with better vibration notches on Linux, some faults handled, and good records. It flies in one simulator on one PC. It has never run on its own board, never turned a motor and has zero minutes in the air. Real people fly the other three every day.
@@ -14,7 +14,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | Flown | never | yes | yes | yes |
 | Unit tests | few, against the originals | 47 cases, none for the gyro filters | 1,422 cases | not counted |
-| Tests that fly in a simulator, in the project | 18 | none found; CI only builds the simulator | none found | about 300 for Copter, among them motor failure, GPS jumps, vibration |
+| Tests that fly in a simulator, in the project | 50 | none found; CI only builds the simulator | none found | about 300 for Copter, among them motor failure, GPS jumps, vibration |
 | Position and attitude | INAV's | weighted filters, one instance | Mahony; new position estimator | Kalman filter with 24 states, several at once, switches when one goes bad |
 | Second IMU | no | no (`MAX_GYRO_COUNT 1`) | yes | yes, three |
 | Lost motor | nothing | nothing found | nothing found | detects it and gives the others more thrust |
@@ -23,8 +23,8 @@
 | Notches from motor speed | no | yes, off by default | yes | yes, also from throttle or FFT |
 | Control rate, default | 2 kHz | 2 kHz | not compared | 400 Hz; a faster rate thread is optional |
 | Linux as an aircraft, not a simulator | the aim | no | no | **yes, about 20 boards** |
-| Linux: priority, locked memory | **missing** | - | - | yes |
-| Logging off the flight thread | **missing** | writes on it (Linux) | not compared | yes |
+| Linux: priority, locked memory | written, tested on a PC; not on the board | - | - | yes |
+| Logging off the flight thread | yes, on a PC | writes on it (Linux) | not compared | yes |
 | Program hangs | the FPGA should cut the motors after 20 ms; not shown on hardware | - | - | own watchdog cuts the motors after 2 s |
 
 ## What we said and what is true
@@ -48,7 +48,7 @@
 * **Complexity**: three processors, a Linux and an FPGA do what one cheap board does. Every link is a new way to fail, and we wrote all of them ourselves.
 * **One of everything**: one IMU, one compass, one GPS, no barometer. If GPS and RC are lost there is no good answer.
 * **Starting new things.** The old code died of this ([LESSONS.md](LESSONS.md)). This week added a checklist, a checkout tool, a Studio plugin, an ESC tool and a comparison to the list. **None of them moves the aircraft closer than running the program on the A7Z.**
-* **Reviewed by the same kind of author**: AI wrote the code, tests and documents. No row of the checklist has a second look.
+* **Reviewed by the same kind of author**: AI wrote the code, tests and documents. Second looks by other AI sessions found the worst faults so far (motors starting on the ground, a landing cut off after 20 s); no person has looked.
 
 ## Should we use ArduPilot instead?
 If the only aim were an A7Z in the air soon and safely, **ArduPilot would be the lower risk**: it flies on Linux boards already, and the A7Z would need a board description, an IMU connection and a motor output. Ours makes sense if the aim is what the owner stated: cleaner code with coroutines and several processors, giving something back to INAV, and a tool that shows what is wrong. That is worth doing, but it is the longer way.

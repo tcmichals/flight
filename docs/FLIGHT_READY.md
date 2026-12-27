@@ -69,6 +69,8 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | P28 | Motors and RC go through the E902's program and the shared memory. The E902 or the FPGA may start again in flight within 0.2 s; after that no motor starts until INAV has disarmed | `test inav-real:board_hover` `test inav-real:board_rth` `test inav-real:board_rc_loss` `test inav-real:board_restarts` `test inav-real:board_fpga_gone` | limits 2026-12-27 AI (third look): E902 gone for 200 ms or more: disarmed, falls. FPGA gone 0.6 s survived, 1 s cost 14 m; 3 s: motors started on the ground. The last one is changed since, look again |
 | P29 | The E902's program against the real FPGA design: each ESC reads its own command, stops 20 ms after INAV; a broken RC wire gives no RC packet | `test inav-real:bridge_motors` `test inav-real:bridge_rc` `test inav-real:bridge_faults` | holds 2026-12-27 AI (third look): 40 random commands; stop at most 21.02 ms after INAV; 24 wire faults |
 | P30 | RC lost high up: nothing stops the motors before the ground, whatever INAV's default says | `test inav-real:fly_high_landing` | - |
+| P31 | A packet behind every IMU sample does not stop the control steps; an IMU at 2 or 8 kHz is not armed; a gap of 0.2 s is judged before the next packet counts | `test inav-real:fly_packets_behind` `test inav-real:fly_imu_rate` `test inav-real:fly_stall_long` | - |
+| P32 | FPGA silent for 10 ms to 3 s: the motors either go on or stay stopped, never a short run in between; released by a disarm only | `test inav-real:unit_tests` `test inav-real:bridge_faults` | - |
 
 ## Gate 2: on the Cubie A7Z, no motors
 
@@ -86,6 +88,7 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | B10 | Compass and accelerometer calibrated; INAV refuses to arm without | `open` | - |
 | B11 | Starts by itself after power-on; behaves as D8 says when E902, FPGA or Linux stops | `open` | - |
 | B14 | How long the E902 needs from a restart to the first IMU packet and motor command; more than 0.2 s is a crash in flight | `open` | - |
+| B15 | The new E902 program: stack used, with a margin; what happens when it hangs (no watchdog today) is decided | `open` | - |
 | B12 | 30 minutes with video running: nothing lost, temperature within limits | `open` | - |
 | B13 | The Configurator port can not be reached over the aircraft's Wi-Fi, or is protected | `open` | - |
 
@@ -114,6 +117,8 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | M8 | The stop switch works at full throttle | `open` | - |
 | M10 | Tilted by hand with low throttle, the motors push against the tilt on every axis | `open` | - |
 | M11 | Compass error caused by the motor current is measured, and small enough for position hold | `open` | - |
+| M12 | The motor pins give no pulse an ESC could take as a command while the board powers up and the FPGA loads | `open` | - |
+| M13 | The 5 V supply of the board stays within its limits while the motors speed up and brake, on a scope | `open` | - |
 
 ## Gate 4: first hover
 
@@ -124,6 +129,9 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | F3 | The recording holds gyro, sticks and motors; the blackbox file taken out of it opens in Blackbox Explorer | `open` | - |
 | F4 | Frame, screws, props and battery checked; balance point in the middle. Nothing measures the battery on the first flight (owner, 2026-12-27): every cell is checked before with the owner's cell monitor on the balance connector. If it beeps, it stays plugged in, tied down, set to about 3.5 V per cell; if it only shows, the flight time is limited beforehand | `open` | - |
 | F5 | Place, distance to people and local rules are fine; someone stands by with the stop switch. After landing the pilot switches off by hand; **after lost RC: move a stick, then switch off** ([SPEC-IR-21]): INAV may leave the motors on after a calm flight ([SPEC-IR-33] in `inav-real`) | `open` | - |
+| F6 | Held down or tethered, props on: throttle up to hover power, no shaking that grows, the stop switch works | `open` | - |
+| F7 | Range test: RC works at the planned distance with Wi-Fi and video on and the motors running | `open` | - |
+| F8 | The first hover is defined and the owner agreed: mode, height, time, failsafe setting, checklist for the day ([FIRST_HOVER.md](FIRST_HOVER.md)) | `open` | - |
 
 ## After the first hover
 Battery voltage and current through a converter on I2C, and a warning when low (was M9; owner, 2026-12-27).
