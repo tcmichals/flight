@@ -9,6 +9,10 @@ This repo follows AbstractX's project rules and SpecTrace. In a workspace, read 
 
 Each project has its own `AGENTS.md` or `CLAUDE.md`: follow it when working in that project. `inav` forbids commits unless the owner asks.
 
+- The flight code is real INAV ([SPEC-FLIGHT-15]). It moves to modern C++ one whole part at a time, each compared sample by sample with the original running beside it ([SPEC-FLIGHT-18]). Never edit INAV's files, never rewrite several parts at once.
+- Code or a chip driver taken from INAV or Betaflight gets an `@from` mark; use the skill `upstream-merge` ([SPEC-FLIGHT-19]).
+- Hardware facts go in the board's issue list with how they are known ([SPEC-FLIGHT-21]); general knowledge is marked as such.
+- Say "same as INAV" only with a test that runs the pinned INAV source.
 - Only this repo knows the other repos exist ([SPEC-FLIGHT-01]). Never add a sibling path to a project.
 - Move a pin only with evidence in the commit message ([SPEC-FLIGHT-02]).
 - No product code here ([SPEC-FLIGHT-03]). One owner per block, no copies ([SPEC-FLIGHT-05]).

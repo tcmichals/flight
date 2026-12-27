@@ -41,7 +41,9 @@
 
   | Block | Owner |
   | :--- | :--- |
-  | Flight code, chip drivers (IMU, barometer, compass, ...; one per chip, inav `[SPEC-DRV-01]`), routing, SITL and HITL setups | `inav` |
+  | Flight code: attitude, position, PID, mixer, navigation, failsafe, arming, settings, MSP, blackbox | upstream INAV, unmodified, plus the patch list ([SPEC-FLIGHT-15]) |
+  | INAV's build, patch list, adapter and simulator | the new project of [SPEC-FLIGHT-15] |
+  | Chip drivers (IMU, barometer, compass, ...; one per chip, inav `[SPEC-DRV-01]`) and the E902 program | `inav` |
   | API, TLP bus, runtime, `hal/`, low-level drivers (SPI, I2C, UART, GPIO, DMA, timers), `IIoProcessor`, targets, transports | `AbstractX` |
   | Examples and prototype chip drivers (`applib/`) for bring-up; flight code never uses them | `AbstractX` |
   | FPGA RTL and IP, and their register maps ([SPEC-FLIGHT-08]) | `abstractx-fpga` |
@@ -109,6 +111,7 @@
 * **Implementation Target**: `inav/docs/ARCHITECTURE.md`, `AbstractX/docs/tier3_targets/bsp/E906_COPROCESSOR_ARCHITECTURE.md`
 
 ### `[SPEC-FLIGHT-10]` Interactive SITL Stick Flight Simulation
+* **Changed (2026-12-26)**: this describes the rewritten flight code's simulator. The simulator of [SPEC-FLIGHT-15] replaces it for proving flight behaviour.
 * **Requirement**: The SITL simulation platform (`inav_abstractx_sitl`) must close the loop with AbstractX Studio (`inav_plugin.py`), providing complete interactive flight control without physical hardware:
   * **Interactive Gimbals**: Dual stick transmitter gimbals in Studio with click-and-drag mouse control, spring-return to center for Roll, Pitch, and Yaw, and friction position hold for Throttle.
   * **RC Stick Streaming**: Transmits 16-channel RC pulse widths (1000..2000 µs) at 30–50 Hz via `MSP_SET_RAW_RC` (command 200) over TCP :5760 to the flight controller.
@@ -160,7 +163,7 @@
 * **Requirement**: work goes to the Radxa Cubie A7Z v2 (Allwinner A733) first:
   | Part | Job |
   | :--- | :--- |
-  | Linux, Cortex-A76 and A55 | Flight code (`inav`) |
+  | Linux, Cortex-A76 and A55 | Flight code: real INAV ([SPEC-FLIGHT-15]) |
   | XuanTie E902 | IMU, GPS, compass and the FPGA link: AbstractX's `allwinner_e902` target with inav's chip drivers. No flight math: it has no floating point unit |
   | Tang Primer 25K with `abstractx-fpga` | DShot motor outputs and RC input, over SPI2 (5-wire Dual-SPI with `INT_REQ`) |
 * **Requirement (motors stop by themselves)**: the FPGA sends DShot 0 when no valid motor command arrives within a timeout, whatever Linux or the E902 does. No ESC is connected before a test shows this.
@@ -178,3 +181,146 @@
 * **Verified by**: `cocotb-regression`
 * **Implementation Target**: `CMakeLists.txt`, `CMakePresets.json`
 * **Not implemented yet**: AbstractX's test of its E902 link code against this RTL (`sim_test_e902_fpga_cosim`) runs in AbstractX's own build, not from this workspace's presets.
+
+### `[SPEC-FLIGHT-15]` INAV's Core Code Flies; AbstractX Runs It
+* **Requirement**: the flight code starts as upstream INAV's own C source, built from one pinned commit. Parts of it move to modern C++ only under [SPEC-FLIGHT-18].
+  1. **Pinned**: INAV `940b9281bbefb06b85d442ac5b456c81ae8672c9` (9.1.1). Moving the pin is a change of its own and reruns every flight test.
+  2. **Unmodified, or patched in the open**: every difference from the pin is a file in one patch list. A patch does one thing and states its reason, its test and how to turn it off. The build fails when the INAV files differ from the pin plus that list.
+  3. **AbstractX replaces the looping**: INAV's scheduler, its polling and its waits. Each INAV task becomes a coroutine that waits for its data or its time and then calls INAV's own task function.
+     * On the Cubie A7Z all of this, INAV and the coroutines that run it, is one Linux program. The E902 is an I/O processor only: it reads sensors and RC, passes motor commands to the FPGA, and makes no flight decision.
+     * The seam is `scheduler/scheduler.h`: INAV's `scheduler.c` is left out of the build, and AbstractX code provides the same functions. `cfTasks[]` in `fc/fc_tasks.c` stays INAV's.
+     * An IMU packet starts the gyro task and then the control task, always in that order. The other sensor tasks run when their packet arrives **or** when their time is up, because INAV finds a lost sensor by running its task without new data:
+       | INAV task | Runs on a packet | Runs without one |
+       | :--- | :--- | :--- |
+       | Compass | yes | after 200 ms, so the failed read reaches INAV |
+       | GPS | yes | every 20 ms |
+       | RC | yes | every 10 ms (INAV's own limit for no signal is 200 ms) |
+       | All other tasks | - | at the period in `cfTasks[]` |
+     * Sensors and RC come in and motor commands go out as 64-byte TLPs.
+     * No filter, estimator, PID, mixer, navigation, failsafe or arming decision is made outside INAV or a part accepted under [SPEC-FLIGHT-18]. The two exceptions are safety stops, and [SPEC-FLIGHT-17] lists them.
+     * Waits INAV makes inside its functions stay (`delay()` at start-up, in the CLI and in `stopMotors()`). Each one that can run while armed is listed and removed by a patch.
+     * Every INAV file left out of the build is named in the patch list, with what provides its functions.
+  4. **"Same as INAV" needs INAV**: a document or test may claim that only with a test that compiles or runs the pinned INAV source. Formulas typed by hand are not evidence.
+  5. **INAV's linker section stays**: INAV finds its settings and their defaults through the section `.pg_registry`. Every link includes it, from INAV's `target/link/sitl.ld` on Linux; a bare-metal target needs the same block in its own linker script. A test checks that the table is not empty and that a changed setting survives a restart.
+  6. **One set of settings**: INAV's own, stored by INAV and changed with INAV Configurator or its CLI. The aircraft's defaults go through INAV's `targetConfiguration()`.
+* **Requirement (the Linux build is a simulator build)**: INAV's only Linux target is SITL, which turns off things an aircraft needs. Each one below is restored by a patch, or accepted in writing by the owner, before motors are connected on the A7Z:
+  * the dynamic notch filters are compiled out (`target/common_post.h`);
+  * the compass always counts as calibrated, so INAV does not refuse to arm without a calibration (`sensors/compass.c`);
+  * `writeMotors()` sends nothing (`flight/mixer.c`); the adapter reads `motor[]` instead;
+  * the main loop sleeps with `usleep()` (`scheduler/scheduler.c`); the AbstractX scheduler replaces it, and its timing on the A7Z has to be measured.
+
+  The list is complete only when every `SITL_BUILD` in the pinned source has been read.
+* **Requirement (the rewritten flight code)**: `inav/src/flight` stays as it is, for comparison. It gets no new features and no motors. Its code may be the starting point for a part under [SPEC-FLIGHT-18], where it has to pass the same comparison. It is removed when the owner says so, after real INAV has run on the A7Z.
+* **Why**: owner's decision, 2026-12-26. `inav` was a C++ rewrite that compiled no INAV source. Its documents said "100 % bit-exact", but its tests compared it with formulas typed by hand, so each review found new differences: 7 sign faults that all 15 tests passed, then about 55 further findings. The original INAV builds and runs unmodified on Linux, x86-64 and AArch64 (AArch64 built, not run).
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `default.xml` (once the new project has a repository)
+* **Not implemented yet**: the project, the AbstractX scheduler, the patch list and the check that fails the build. The INAV functions named above (`delay`, `stopMotors`, `targetConfiguration`, `usleep`, `writeMotors`) are in INAV's source, not in this repo. The three times in the task table are proposals. The owner has not chosen the repository's name or home.
+
+### `[SPEC-FLIGHT-16]` Betaflight Features Come In One at a Time
+* **Requirement**: INAV is the base. A Betaflight feature is added as a patch under [SPEC-FLIGHT-15], in this order:
+  1. Check the pinned INAV first. If it already has the feature, set it up; do not port it.
+  2. Take the code from one pinned Betaflight commit and name its files in the patch.
+  3. Give it a setting whose default is off. With it off, the simulator's motor output is identical to INAV without the patch.
+  4. Show the gain: the same simulated flight before and after. The simulator cannot show vibration or propwash, so filter features also need a logged flight.
+  5. One feature per patch. No feature goes on the aircraft before it has flown on plain INAV.
+* **Where INAV 9.1.1 stands**: compared with the code of Betaflight 2026.12.2 (`f2dcc029b93038e3bb7db1f6add578cea8463cbb`) on 2026-12-26. Details and numbers: `inav-real/docs/BETAFLIGHT_VS_INAV.md`.
+
+  | Betaflight feature | In INAV 9.1.1 |
+  | :--- | :--- |
+  | Dynamic notch | Yes, on by default, but compiled out of the Linux build ([SPEC-FLIGHT-15]) |
+  | RPM filter | Yes, off by default; it takes motor speed from ESC telemetry on a serial port |
+  | Bidirectional DShot (motor speed on the motor wire) | No setting found. Our FPGA already receives it, tested in simulation only |
+  | Feedforward | Yes, as "control derivative" (`mc_cd_*`); a simpler form |
+  | Anti-gravity | Yes (`antigravity_gain`), off by default |
+  | D-min / D-max | Yes, as D-boost (`d_boost_*`) |
+  | I-term relax, throttle PID attenuation, turtle mode, RC smoothing | Yes |
+  | Tuning sliders | Similar: EZ-Tune (`ez_*`) |
+  | Battery sag compensation | Similar: feature `THR_VBAT_COMP`, on the throttle |
+  | Thrust linearization, dynamic idle, throttle boost, launch control, crash recovery | No setting found: candidates |
+* **Why**: owner's decision, 2026-12-26: keep merging Betaflight's better features. Mixing them into a rewrite made it impossible to tell a feature from a fault.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `default.xml`
+* **Not implemented yet**: no patch exists. Proposed order, not yet approved: motor speed into the RPM filter, then the lighter gyro low-pass it allows, thrust linearization, feedforward. The owner wants Betaflight's better IMU handling and control calculations first (2026-12-26). That means gyro filtering with motor speed (RPM filter), feedforward and thrust linearization, each compared with INAV's own version before it is taken.
+
+### `[SPEC-FLIGHT-17]` What Crosses Between AbstractX and INAV
+* **Requirement**: the adapter between AbstractX and INAV does exactly what this table says. Body axes are INAV's: x forward, y left, z up. Positive roll is right side down, positive pitch is nose down, positive gyro z turns left, and heading counts clockwise from north.
+
+  | Data | Units and direction handed over | Rate | When it stops |
+  | :--- | :--- | :--- | :--- |
+  | IMU | deg/s and g in the body axes; level at rest reads +1 g on z | 4 kHz on the A7Z | After 20 ms no motor command is sent; after 200 ms INAV is told to disarm. INAV has no such check on Linux |
+  | Compass | field in the body axes; facing north, x is positive | 10 Hz | The driver reports a failed read, so INAV marks the compass unhealthy |
+  | GPS | 1e-7 deg, cm, cm/s north/east/down, with the receiver's own accuracy, HDOP and fix type | 8 Hz | No new solution, so INAV's own 1 s timeout applies |
+  | RC | us per channel, passed on unchanged; INAV's `rx_min_usec` and `rx_max_usec` judge them. A frame the FPGA marks as bad is not passed on | 50 Hz | No new frame, so INAV's own failsafe decides |
+  | Motors | INAV's `motor[]` as DShot throttle: 0 for stop, 48 to 2047 for running. Motor 1 rear right, 2 front right, 3 rear left, 4 front left; 1 and 4 turn clockwise seen from above | each control step | The FPGA stops the motors by itself after 20 ms ([SPEC-FLIGHT-13]) |
+
+* **Requirement (packet layouts)**: 64-byte TLPs of type `0x10` (stream), told apart by their tag. Offsets are bytes in the payload.
+
+  | Tag | Data | Layout |
+  | :--- | :--- | :--- |
+  | 1 | IMU, as the ICM-42688-P sends it | big-endian int16: 0 temperature (132.48 per deg C, 0 = 25 deg C), 2/4/6 accelerometer x/y/z (2048 per g), 8/10/12 gyro x/y/z (16.4 per deg/s) |
+  | 2 | GPS | little-endian: 4 latitude and 8 longitude (int32, 1e-7 deg), 12 height (int32, mm), 16 ground speed (int32, mm/s), 20 course (int32, 1e-5 deg), 24 satellites, 25 fix (2 = 2D, 3 = 3D), 26 HDOP (uint16, 0.01), 28 speed down (int32, mm/s), 32 horizontal and 34 vertical accuracy (uint16, cm, 0 = not reported) |
+  | 3 | Compass (HMC5883L) | big-endian int16: 0/2/4 field x/y/z in sensor counts |
+  | 6 | RC | little-endian uint16: 0 to 11, six channels in us |
+  | - | Motors, Linux to E902 | **open**: no packet exists |
+
+  * **No barometer** (owner, 2026-12-26): the aircraft has none and `baro_hardware` is `NONE`. INAV takes height from GPS and the accelerometer.
+    * Without GPS there is no height: no altitude hold, position hold or return home.
+    * If RC and GPS are both lost, INAV lands with the fixed `failsafe_throttle`. Its default, 1000, stops the motors in the air. It is set just below hover throttle, from a logged hover, before any flight that relies on failsafe.
+  * **IMU** (owner, 2026-12-26): ICM-42688-P.
+  * The sensor's mounting is corrected by INAV's own alignment settings, not in the packet or the adapter.
+* **Requirement (E902 to Linux link)**: the packets go through the shared memory buffer (AbstractX `[SPEC-SHM-01]`), not RPMsg (owner, 2026-12-26). Measured on the A7Z with 7 cores busy: at most 0.25 ms late, against 3.1 ms over RPMsg. If the shared memory device is missing, the program stops with an error; it does not change to RPMsg by itself.
+* **Requirement (all packets)**:
+  * A packet with an unknown tag is counted and dropped, never read as another sensor.
+  * A repeated or stale packet does not count as new data. INAV's simulated drivers always report success, so the adapter supplies its own.
+  * The two motor stops in the IMU row are the only flight decisions outside INAV.
+  * The simulator and the board use the same packets and the same adapter code; only the transport differs.
+* **Why**: most of the sign, unit and stale-data faults found in review sat at this border, and no document said what the right answer was.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `default.xml`
+* **Not implemented yet**: the adapter. Each row needs a test for direction, scale and data loss that runs the real INAV. **Still open, so the spec is not exact there**: the motor packet, and how the IMU and compass are mounted on the airframe. The E902 sends no RC packets yet, and nothing carries motor commands from Linux to the FPGA. The RC rate is a proposal.
+
+### `[SPEC-FLIGHT-18]` INAV Moves to Modern C++ One Part at a Time
+* **Goal** (owner, 2026-12-26): bring coroutines and multiprocessor systems to INAV and Betaflight, which were built around one loop on one processor.
+* **Requirement**: the direction is modern C++ flight code that is easier to read and maintain. INAV is replaced part by part, never all at once:
+  1. **Whole part, same functions**: a part is one INAV file or a few that belong together. The C++ version provides the same functions, so the rest of INAV does not notice. INAV's own files are not edited; the replaced file is left out of the build and named in the patch list.
+  2. **Compared with the original, by running it**: the pinned C part and the C++ part get the same recorded input, sample by sample, including limits, resets and bad values. The allowed difference is written down before the comparison. The simulated flights then run with each version.
+  3. **First the same, then better**: the first C++ version does what INAV does. An improvement, such as one from Betaflight ([SPEC-FLIGHT-16]), is a separate change with its own before and after.
+  4. **The C part stays selectable** by one option, until the C++ part has flown on the aircraft and the owner accepts it.
+  5. **One part at a time**: the next part starts when the last one passes 2 on the PC and on the A7Z's processor.
+* **Requirement (how the C++ is written)**: no `#ifdef` for a feature, a sensor or a board. CMake chooses the class for the board; `concepts` check that it has the right functions; `constexpr` settings with `if constexpr` choose options. Units and packets have their own types. `#ifdef` remains only for headers shared with C.
+* **Requirement (slow functions)**: AbstractX's profiler decides what is too slow. A part that delays IMU packets on the A7Z moves up in the order and becomes a coroutine that gives way to them, with the profiler's numbers before and after.
+* **Proposed order**: gyro filters, then rate control and mixer, attitude, position estimate, navigation. Failsafe and arming come last.
+* **Why**: owner's decision, 2026-12-26: the earlier C++ version had the right direction. It went wrong because everything was rewritten at once and never compared with a running INAV. INAV's flight code can now run beside each new part.
+* **Cost**: a replaced part no longer gets INAV's fixes by itself. When the pin moves, INAV's changes to that part are read and carried over by hand.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `default.xml` (once the new project has a repository)
+* **Done (2026-12-27)**: the scheduler and the gyro filters. The filters are compared with the original C files of INAV and Betaflight by unit tests (Catch2), in flight, and on a recorded flight. The vibration notches use Betaflight's method because it was better in the comparison.
+* **Not implemented yet**: the check on the A7Z's processor (item 5), so the next part waits for it. Units have no types of their own yet. The order is not approved.
+
+### `[SPEC-FLIGHT-19]` Every Part Taken From INAV or Betaflight Says Where, Why and How
+* **Requirement**: a function or chip driver taken from INAV or Betaflight carries a mark, `@from`: the project, the file, the function, the requirement it serves, why it was taken, and whether it was compared with the original. This covers flight code and sensors. An INAV file that is replaced has a mark for each of its functions.
+* **Requirement**: before a pin moves, the changes the new version makes in the marked functions are listed, and each gets a decision.
+* **Why**: owner's decision, 2026-12-26: each merge should be better than the last. The earlier C++ version named the INAV file at the top of most headers, but not the version, the function or the reason, so nobody could tell what a new INAV release changed for us.
+* **Verified by**: `upstream-merge`
+* **Implementation Target**: `.agents/skills/upstream-merge/SKILL.md`
+* **Not implemented yet**: only the scheduler, the adapter and the three sensor drivers used on the A7Z (IMU, compass, GPS) are marked. The GPS driver is not compared with INAV's. No Betaflight code has been taken.
+
+### `[SPEC-FLIGHT-21]` Hardware Issues Are Written Down With Their Evidence
+* **Requirement**: each board we use or have refused has one list of known issues. Each line says how it is known: measured on our board, read in a named source, inferred, or open. A plan does not rest on a line that is inferred or open without saying so.
+* **Why**: owner, 2026-12-26: no hand waving. Pico facts were spread over three projects, and general knowledge was mixed with measurements.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `docs/PICO_ISSUES.md`
+* **Not implemented yet**: only the Pico has its list. The Cubie A7Z and ESP32-P4 facts are still spread over the projects.
+
+### `[SPEC-FLIGHT-20]` Logging and Saving Never Hold Up the Flight Code
+* **Requirement**: the flight thread never writes to a file, a flash chip or a network. It puts a finished block of the log (blackbox, trace) or the settings into a fixed queue and goes on. This takes the same short time whether the storage is fast, slow or gone.
+  * **Linux**: a separate thread on another core than the flight thread takes the blocks and writes them. Only that thread opens, writes, flushes and closes files.
+  * **Pico 2**: a coroutine posts the block to an external flash chip or SD card over SPI with DMA, and continues when the transfer or the erase is done. Other coroutines run meanwhile.
+  * **Pico board** (owner, 2026-12-26): Pimoroni Pico Plus 2 W. It has one 16 MB flash chip, and the program runs from it. That flash is not written while armed. Which storage takes the log in flight (a second chip on its own SPI bus is recommended) is the owner's decision; the facts and choices are in `docs/PICO_ISSUES.md`.
+* **Requirement (full queue)**: a new block is dropped and counted. The flight thread never waits for room. The count is in the log and in the profiler, so a gap is seen.
+* **Requirement (power loss)**: blocks are flushed at least once a second and each can be read alone, so a crash loses about a second.
+* **Requirement (check)**: a test makes the storage stop for one second. IMU to motor command times stay as they were, and the lost blocks are counted.
+* **Why**: owner's decision, 2026-12-26. A file write on Linux can take milliseconds; the IMU packets are 0.25 ms apart.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `default.xml` (once the new project has a repository)
+* **Not implemented yet**: all of it. AbstractX's trace file sink writes and flushes on the thread that runs the coroutines, so on Linux that is the flight thread. INAV's blackbox and settings files in the new program are not checked. The old `blackbox_logger.hpp` in `inav` has a writer thread and may be the starting point. The Pico part has not run on a board.

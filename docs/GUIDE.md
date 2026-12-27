@@ -2,6 +2,8 @@
 
 An outline. A step counts as shown only with a record in [the evidence ledger](verification/evidence/ledger.jsonl), and each step states what has actually run.
 
+> **Out of date (2026-12-26)**: this outline describes a Pico as the first aircraft and `inav`'s rewritten flight code. The target is the Cubie A7Z ([SPEC-FLIGHT-13]) and real INAV flies it ([SPEC-FLIGHT-15]). The current plan is `inav/PLAN.md`. Do not fly from the steps below.
+
 ## The design
 
 Written up in `inav/docs/ARCHITECTURE.md`: flight code and chip drivers (`inav`) use `co_await` on AbstractX's 64-byte TLP bus. DShot and RC are IP blocks reached by TLP. The target and transport below handle the rest, so moving to another target changes no flight code.

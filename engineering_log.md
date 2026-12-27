@@ -89,3 +89,20 @@
 * **Category**: `process-gap`
 * **`fpga-design`, fresh checkout**: `uv` made `.venv` from OSS CAD Suite's Python (`tabbypy3`), which does not start outside that suite (`libpython3.11.so.1.0` missing). Works with `UV_PYTHON=/usr/bin/python3` and the broken `.venv` removed. Not fixed in `CMakeLists.txt` yet.
 * **AbstractX RTL tests**: compiling the Verilator model counts against their 60 s limit. With other suites on the same 4 cores, 11 of 11 ran out of time; the killed compiles left broken files that failed the next run. Passed after removing those build folders and running with `MAKEFLAGS=-j2`, though two took 55 and 57 s.
+
+## 2026-12-26: The flight code was a rewrite that no test compared with INAV
+
+* **Category**: `process-gap`
+* **Seen**: every review of `inav` found new flight faults: 7 sign and frame faults that all 15 tests passed, then about 55 further findings.
+* **Cause**: `inav` compiled no INAV source. Its rules asked for a port, its "parity" tests compared it with formulas typed by hand, and its documents reported that as "100 % bit-exact". Four tests held the same wrong sign as the code.
+* **Which check should have caught it**: a test that builds and runs the original. `inav/TODO.md` said on 2026-12-22 that this was missing; work went on.
+* **Fix**: [SPEC-FLIGHT-15] to [SPEC-FLIGHT-17]: INAV's own code flies, AbstractX replaces its scheduler and carries the data, and each border signal has a written contract.
+* **Not done yet**: the build check that enforces it.
+
+## 2026-12-27: INAV on Linux leaves out filters, and nobody could see it
+
+* **Category**: `process-gap`
+* **Seen**: INAV's Linux build has no vibration notches, no Kalman and no adaptive gyro filter. Real boards have the first two on by default. "INAV's own code flies" ([SPEC-FLIGHT-15]) was true, but not all of INAV's code.
+* **Which check should have caught it**: none. The simulated aircraft does not vibrate, so every flight passed.
+* **Fix**: C++ notches that run on Linux, unit tests that build the original files with those filters on, and a build error if INAV starts to build one of them on Linux. Five faults in INAV are written down with a test each.
+* **Not done yet**: the adaptive filter (off by default in INAV); a list of everything else that INAV's Linux build switches off (`target/SITL/target.h`, `target/common_post.h`).

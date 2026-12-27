@@ -2,17 +2,19 @@
 
 The only task tracker for putting the repos together. Each repo keeps its own TODO for its own work.
 
-## Immediate Resumption Priority (Next Session)
-1. **Verilator Simulation Link**:
-   - Connect AbstractX C++ TLP client transport to `abstractx-fpga` RTL Verilator simulation (test `spi_fabric` for Tang Dual-SPI and `axi_fabric` for Zynq AXI4-Lite).
-2. **Sensor Driver Migration (`[SPEC-DRV-01]`)**:
-   - Port `BMP280` / `DPS310` barometers and `QMC5883L` compass to `abstractx::coro::Task` + `CoroutineIoEngine`.
-3. **Flight Loop Coroutine Unification**:
-   - Migrate `flight_engine_template.hpp` off `coroutine_task.hpp` to AbstractX `asp_coro.hpp` and remove duplicate `coroutine_task.hpp`.
-4. **Radxa Cubie A5E Build Pipeline**:
-   - Build out-of-tree Buildroot (`BR2_EXTERNAL=cubie-a5e/project-cubie-a5e`) with isolated PREEMPT_RT kernel for A5E.
-5. **Interactive SITL Joystick**:
-   - Add USB Gamepad / RC Radio Joystick polling to AbstractX Studio (`inav_plugin.py`).
+## Direction (2026-12-26)
+
+INAV's own core code flies the aircraft, AbstractX replaces its looping and carries the data, and Betaflight features come in one at a time: [SPEC-FLIGHT-15] to [SPEC-FLIGHT-17].
+The stages and what ends each one are in `inav/PLAN.md`. Work on the rewritten flight code has stopped.
+
+1. [ ] Stage 1: real INAV, run by AbstractX instead of its own scheduler, flies in a simulator.
+2. [ ] Stage 2: the same program on the A7Z with live sensors, no motors.
+3. [ ] Stage 3: RC and motors through the E902 and the FPGA, props off.
+4. [ ] Stage 4: 30 minutes on the bench with flight code and video running.
+5. [ ] Stage 5: first flights on plain INAV.
+6. [ ] Stage 6: Betaflight features, one patch each.
+
+Owner to decide: the name and GitHub home of the new project; which Betaflight features matter most.
 
 ## Cubie A7Z (the current target, [SPEC-FLIGHT-13])
 - [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
@@ -22,7 +24,24 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 - [ ] Flight setup on the A7Z: keep `schedutil` and heat protection (owner, 2026-12-23: temperature must be supported), one core for the flight loop. With the IMU through shared memory the governor made no difference in 4 s runs; confirm with a longer run.
 - [x] IMU at INAV's 4 kHz: `inav_e902` ran at 4 kHz with GPS and compass, 22 % of the E902 busy, 0 of 32,286 samples lost with 7 Linux cores loaded (2026-12-23).
 - [x] IMU samples to the flight thread through shared memory: prototype measured on the A7Z at 4 kHz, 57 us typical and 93 us worst with 7 cores loaded, against 146 and 390 us through RPMsg. In `inav` since 2026-12-23 (`--link shm`), with a kernel driver and its own device tree node: at most 0.25 ms late with 7 cores loaded, RPMsg 3.1 ms.
-- [ ] Make shared memory INAV's default on the A7Z (owner to decide). Find why both links are about 0.5 ms late on an idle board.
+- [x] INAV's tasks and IMU packet to motor command are in AbstractX's profiler (owner, 2026-12-26; `inav-real` [SPEC-IR-05]).
+- [ ] Stage 2, A7Z: record the whole path with the CPUs busy: IMU chip to Linux (measured 2026-12-23: 57 us, worst 90), INAV, then back to the motor pin. AbstractX's scheduler against INAV's own (`-DINAV_OWN_SCHEDULER=ON`, which has no per-task records yet).
+- [ ] AbstractX (needs the owner's OK to change): set the profiler's clock on Linux; make the CTF packet size match what the file sink writes.
+- [ ] Before stage 2: logging and saving off the flight thread ([SPEC-FLIGHT-20]), with the one-second storage stop test. Read INAV's code for every file write and `delay()` that can run while armed.
+- [ ] AbstractX (needs the owner's OK to change): a trace file sink with its own writer thread.
+- [x] First C++ part, the gyro filters ([SPEC-FLIGHT-18]): done 2026-12-27 on the PC.
+- [ ] The same unit tests and flights on the A7Z's processor, then the next part (rate control and mixer).
+- [x] INAV's Kalman gyro filter: written, tested, and left off because it did not help (`inav-real/docs/GYRO_FILTERS.md`).
+- [ ] Settings for the notches; they are fixed values today.
+- [ ] Check the notch settings with a gyro recording from the real aircraft.
+- [ ] Motor speed from the FPGA into an RPM filter.
+- [ ] Owner: send the faults in `inav-real/docs/INAV_ISSUES.md` to INAV as pull requests?
+- [ ] Owner: name and GitHub repository for `inav-real`; then its entry in `default.xml`.
+- [ ] Issue lists like `docs/PICO_ISSUES.md` for the Cubie A7Z and the ESP32-P4 ([SPEC-FLIGHT-21]).
+- [ ] Compare the u-blox GPS driver with INAV's, then change its marks from `unchecked` ([SPEC-FLIGHT-19]).
+- [ ] After the first flight: ST time-of-flight sensor looking down (owner, 2026-12-26). INAV 9.1.1 has drivers for VL53L0X (2.5 m) and VL53L1X (3 m), but `estimationCalculateAGL()` uses the distance only when a barometer works too, so it needs a small patch here.
+- [x] Shared memory, not RPMsg, is the E902 to Linux link on the A7Z (owner, 2026-12-26, [SPEC-FLIGHT-17]). The new INAV program has to use it; `inav_linux_sbc` still starts with RPMsg unless given `--link shm`.
+- [ ] Find why both links are about 0.5 ms late on an idle board.
 - [ ] Carrier board for the A7Z, the Primer 25K module and the IMU (`abstractx-fpga/hw/primer25k/CARRIER.md`): the A7Z's measurements, the IMU breakout, stacked or side by side.
 - [ ] E902 reads RC from the FPGA; motor output through the FPGA.
 - [x] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL: `sim_test_e902_fpga_cosim` in AbstractX (2026-12-24). A Tang Nano 20K is connected to the A7Z.
@@ -32,6 +51,9 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 - [ ] Start the E902 after boot without a manual step.
 
 ## INAV on AbstractX
+
+> Superseded 2026-12-26 by [SPEC-FLIGHT-15]: the open items below that move or finish the rewritten flight code are stopped. Chip drivers for the fitted sensors still matter.
+
 - [x] Delete `inav/include/asp_tlp64.hpp` and `pcie_bar_map.hpp`; use AbstractX's (completed 2026-11-08, inav pin `99d7e30`).
 - [ ] Replace `inav/src/abstractx_engine/coroutine_task.hpp` with AbstractX's runtime and link `abstractx_core`:
   - [x] Link `libabstractx_core.a` into INAV SITL and host targets (`0ec0893`).
@@ -119,3 +141,6 @@ The only task tracker for putting the repos together. Each repo keeps its own TO
 - [ ] `flight-isolation` should check that the AbstractX pin is a commit on AbstractX `main` ([SPEC-FLIGHT-02], `engineering_log.md` 2026-11-14).
 - [ ] `flight-spectrace` should fail when the matrix shows a BROKEN requirement; today no `spectrace_matrix.py` flag does that without also failing on every unverified one (`engineering_log.md`, 2026-11-13).
 - [ ] Add a workspace target that runs the SpecTrace checks with `--root` for each project ([SPEC-FLIGHT-12]).
+
+## Parked (owner, 2026-12-26): Pico, after INAV on the A7Z
+- [ ] Answer the open questions in `docs/PICO_ISSUES.md` on a Pimoroni Pico Plus 2 W, and choose its log storage.

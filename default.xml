@@ -5,6 +5,7 @@
 <manifest>
   <remote name="github-ssh" fetch="git@github.com:tcmichals/"/>
   <remote name="github" fetch="https://github.com/tcmichals/"/>
+  <remote name="upstream" fetch="https://github.com/"/>
   <remote name="buildroot-org" fetch="https://gitlab.com/buildroot.org/"/>
 
   <default remote="github" sync-j="6"/>
@@ -18,6 +19,12 @@
   <!-- Flight: the default checkout. -->
   <project name="inav" path="inav" upstream="flight-abstractx-path"
            revision="21886bc094f8442f48213072bf7418eda35b4530"/>
+  <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited.
+       They lie inside inav-real, the program that runs INAV; that project gets its own entry when it has a repository. -->
+  <project name="iNavFlight/inav" path="inav-real/external/inav" remote="upstream" upstream="master" clone-depth="1"
+           revision="940b9281bbefb06b85d442ac5b456c81ae8672c9"/>
+  <project name="betaflight/betaflight" path="inav-real/external/betaflight" remote="upstream" upstream="refs/tags/2026.12.2" clone-depth="1"
+           revision="f2dcc029b93038e3bb7db1f6add578cea8463cbb"/>
   <!-- No sync-s: it pulls MicroPython's submodules recursively (1.8 GB). CMakeLists.txt fetches what a build needs. -->
   <project name="AbstractX" path="AbstractX" upstream="main"
            revision="008dd42f61c3fb18d6bd5e07e3d2d30d044a3f6e"/>
