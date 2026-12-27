@@ -43,7 +43,7 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | P2 | INAV uses our sensor and motor connection, not its fake sensors | `test inav-real:inav_uses_our_drivers` | limits 2026-12-27 AI: does not show that no call goes to the original; INAV's `stopMotors()` sends no motor packet |
 | P3 | Sticks move the aircraft the right way on every axis | `test inav-real:fly_axes` `test inav-real:fly_sticks` | limits 2026-12-27 AI: sticks only tried in position hold, never in angle mode |
 | P4 | Holds position, with wind too | `test inav-real:fly_hover` `test inav-real:fly_wind` | limits 2026-12-27 AI: no gusts, no GPS drift, no vibration |
-| P5 | Returns home, by switch and after lost RC; a short gap in RC does nothing | `test inav-real:fly_rth` `test inav-real:fly_rc_loss` `test inav-real:fly_rc_loss_short` | limits 2026-12-27 AI: only with the simulator's settings (P14); a receiver that repeats old values is not tried |
+| P5 | Returns home, by switch and after lost RC; a short gap in RC does nothing | `test inav-real:fly_rth` `test inav-real:fly_rc_loss` `test inav-real:fly_rc_loss_short` `test inav-real:fly_rc_repeated` | limits 2026-12-27 AI: only with the simulator's settings (P14); a receiver that repeats old values was not tried then. It is now: INAV can not notice it, see M7 |
 | P6 | Lost GPS, lost compass, and GPS with RC lost | `test inav-real:fly_gps_loss` `test inav-real:fly_mag_loss` `test inav-real:fly_gps_and_rc_loss` | limits 2026-12-27 AI: does not say what must happen; GPS and RC lost ends at 3.35 m/s, still armed, and `failsafe_throttle` changes nothing in the test |
 | P7 | A lost, frozen or stuck IMU stops the motors | `test inav-real:fly_imu_loss` `test inav-real:fly_imu_frozen` `test inav-real:fly_imu_stuck` | limits 2026-12-27 AI: the simulated FPGA stops the motors, not the program; one dead axis is not noticed |
 | P8 | A Linux pause, bad packets and bad numbers do no harm | `test inav-real:fly_stall` `test inav-real:fly_bad_packets` `test inav-real:fly_bad_values` `test inav-real:fly_stall_long` `test inav-real:fly_damaged_packets` | rejected 2026-12-27 AI: pauses only up to 15 ms; damaged content of known packets never tried; IMU and GPS values have no range check. Longer pauses and damaged packets tried since, look again |
@@ -52,11 +52,15 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | P11 | Settings survive a restart; settings that can not fly are put right | `test inav-real:ground_settings` `test inav-real:filters_bad_settings` | limits 2026-12-27 AI: failsafe and compass direction are not put right |
 | P12 | A ground station can neither end nor hold up the program, nor take the motors away in flight | `test inav-real:ground_disconnect` `test inav-real:ground_silent_client` `test inav-real:ground_simulator_message` `test inav-real:fly_bad_messages` | rejected 2026-12-27 AI: one simulator message ended a flight; refused since, look again |
 | P23 | INAV's blackbox is in the recording, byte for byte, and the flight thread writes no file for it | `test inav-real:blackbox_same` `test inav-real:storage_stops` | - |
+| P24 | A terminal that stops reading or goes away neither stops nor ends the flight program | `test inav-real:output_never_waits` | - |
+| P25 | Battery voltage and current reach INAV; it warns when low; a broken battery wire changes nothing in flight | `test inav-real:fly_battery` `test inav-real:fly_battery_comp` | - |
+| P26 | Without a battery converter, as on the first flight, it arms, hovers and returns home | `test inav-real:fly_no_battery` | - |
+| P27 | After a calm flight INAV may leave the motors on; the arm switch stops them | `test inav-real:fly_calm_landing` | - |
 | P13 | Every task's time and the path from IMU to motor command are recorded | `test inav-real:trace_is_complete` `test inav-real:trace_has_counters` | limits 2026-12-27 AI: does not check that every task appears; time in the queue is not in it |
 | P18 | A lost IMU packet is counted, and does no harm | `test inav-real:fly_imu_dropped` | limits 2026-12-27 AI: only single losses with perfectly regular time stamps |
 | P14 | Refuses to arm with INAV's default `failsafe_throttle` (1000: motors stop in the air) | `test inav-real:fly_no_arm` | - |
 | P15 | The settings file survives a power cut while it is written (on a PC: order of the writes, slow and failing storage, killed while saving) | `test inav-real:settings_safe` | - |
-| P16 | Everything INAV's Linux build leaves out is known: every `SITL_BUILD` read, each restored or accepted by the owner. The list is `inav-real/docs/LINUX_DIFFERENCES.md`; its rows marked `owner` wait for the owner | `test inav-real:linux_differences` `open` | - |
+| P16 | Everything INAV's Linux build leaves out is known: every `SITL_BUILD` read, each restored or accepted by the owner (2026-12-27). The list is `inav-real/docs/LINUX_DIFFERENCES.md` | `test inav-real:linux_differences` | - |
 | P17 | The aircraft's program contains no simulator | `test inav-real:aircraft_program` | - |
 | P19 | Switched off in flight, in angle mode, position hold and return home: all motors get the stop command within 0.4 s and stay off | `test inav-real:fly_switched_off` | - |
 | P20 | Believable but wrong sensor data (GPS jump, one damaged IMU sample, one dead gyro axis): what happens is known and tested; GPS jumps are taken out ([SPEC-IR-29] in `inav-real`); a roll or pitch gyro that dies in flight ends in a crash, the owner keeps INAV's behaviour there (2026-12-27, [SPEC-IR-24]) | `test inav-real:fly_damaged_packets` `test inav-real:fly_gps_jump` `test inav-real:fly_gps_jump_rth` `test inav-real:fly_dead_axis` | - |
@@ -102,9 +106,8 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | M4 | The E902 never repeats a motor command by itself | `open` | - |
 | M5 | Motors start again after a stop only as D5 says | `open` | - |
 | M6 | Disarmed motors stand still with every setting that can be made | `open` | - |
-| M7 | A real receiver: ranges, switches, and what happens with the transmitter off | `open` | - |
+| M7 | A real receiver: ranges, switches; with the transmitter off it stops sending and does not repeat the last sticks ([SPEC-IR-32] in `inav-real`) | `open` | - |
 | M8 | The stop switch works at full throttle | `open` | - |
-| M9 | Battery voltage is measured, and a low battery warns | `open` | - |
 | M10 | Tilted by hand with low throttle, the motors push against the tilt on every axis | `open` | - |
 | M11 | Compass error caused by the motor current is measured, and small enough for position hold | `open` | - |
 
@@ -115,8 +118,9 @@ python3 flight/tools/check_status.py . --run    # runs the tests first
 | F1 | Gates 0 to 3 passed with the same commits that are on the aircraft | `open` | - |
 | F2 | The owner decided: Betaflight's vibration notches on or off | `open` | - |
 | F3 | The recording holds gyro, sticks and motors; the blackbox file taken out of it opens in Blackbox Explorer | `open` | - |
-| F4 | Frame, screws, props and battery checked; balance point in the middle | `open` | - |
-| F5 | Place, distance to people and local rules are fine; someone stands by with the stop switch | `open` | - |
+| F4 | Frame, screws, props and battery checked; balance point in the middle. Nothing measures the battery on the first flight (owner, 2026-12-27): every cell is checked before with the owner's cell monitor on the balance connector. If it beeps, it stays plugged in, tied down, set to about 3.5 V per cell; if it only shows, the flight time is limited beforehand | `open` | - |
+| F5 | Place, distance to people and local rules are fine; someone stands by with the stop switch. After landing the pilot switches off by hand: INAV may leave the motors on after a calm flight ([SPEC-IR-33] in `inav-real`) | `open` | - |
 
 ## After the first hover
+Battery voltage and current through a converter on I2C, and a warning when low (was M9; owner, 2026-12-27).
 Not needed for the first hover, but before relying on it: `failsafe_throttle` and `nav_mc_hover_thr` from the logged hover, notches checked with the logged gyro, return home tried on purpose, then lost RC on purpose.

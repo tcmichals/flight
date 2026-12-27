@@ -40,8 +40,10 @@ Owner to decide: which Betaflight features matter most.
 - [ ] Record the real GPS standing still for 30 minutes and in a walk, and run it through `gps_check.hpp`: how often is a good position called false?
 - [ ] Dead roll or pitch gyro in flight: motors stay on, as in INAV (owner, 2026-12-27). Measure on the board how often a good chip repeats a value, then look again ([SPEC-IR-24]).
 - [ ] INAV's decoder can not read about 2 frames in a log of 45 s, also in INAV's own file on Linux: find out why.
-- [ ] Before the first hover (owner, 2026-12-27): battery voltage. After it: telemetry to the transmitter.
-- [ ] Owner to accept or refuse the other rows marked `owner` in `inav-real/docs/LINUX_DIFFERENCES.md`.
+- [ ] After the first hover (owner, 2026-12-27, changed the same day): battery voltage. INAV's side is done ([SPEC-IR-31]). Missing: an analog-to-digital converter for the Matek FCHUB-12S V2 (proposed: ADS1115 on I2C, supplied with 3.3 V; the Tang Nano 20K has none), who reads it (E902 or Linux), and the packet.
+- [ ] Once the battery is measured: may the aircraft arm when it is low? INAV allows it. Without a converter it arms (first flight).
+- [ ] After the first hover: telemetry to the transmitter.
+- [x] The owner accepted the rest of `inav-real/docs/LINUX_DIFFERENCES.md` (2026-12-27).
 - [ ] Waiting for the disk with `co_await` (owner, 2026-12-27): a coroutine hands over a block and goes on when it is written, the same call on Linux and on a Pico (SPI with DMA). On Linux the writer thread does the work first; compare with `io_uring` on the A7Z (is it in its kernel? worst time of handing over a block under load) before changing to it.
 - [ ] A test for the same flights with INAV's own scheduler ([SPEC-IR-04]); done by hand once, before the C++ filters.
 - [ ] Settings for the notches; they are fixed values today.

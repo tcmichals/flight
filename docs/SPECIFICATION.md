@@ -253,6 +253,7 @@
   | Compass | field in the body axes; facing north, x is positive | 10 Hz | The driver reports a failed read, so INAV marks the compass unhealthy |
   | GPS | 1e-7 deg, cm, cm/s north/east/down, with the receiver's own accuracy, HDOP and fix type | 8 Hz | No new solution, so INAV's own 1 s timeout applies |
   | RC | us per channel, passed on unchanged; INAV's `rx_min_usec` and `rx_max_usec` judge them. A frame the FPGA marks as bad is not passed on | 50 Hz | No new frame, so INAV's own failsafe decides |
+  | Battery | the two analog signals of the Matek FCHUB-12S V2 (owner, 2026-12-27); INAV's own scales turn them into V and A | 20 Hz (proposal) | After 0.5 s INAV gets 0 and says "no battery"; the flight goes on |
   | Motors | INAV's `motor[]` as DShot throttle: 0 for stop, 48 to 2047 for running. Motor 1 rear right, 2 front right, 3 rear left, 4 front left; 1 and 4 turn clockwise seen from above | each control step | The FPGA stops the motors by itself after 20 ms ([SPEC-FLIGHT-13]) |
 
 * **Requirement (packet layouts)**: 64-byte TLPs of type `0x10` (stream), told apart by their tag. Offsets are bytes in the payload.
@@ -263,6 +264,7 @@
   | 2 | GPS | little-endian: 4 latitude and 8 longitude (int32, 1e-7 deg), 12 height (int32, mm), 16 ground speed (int32, mm/s), 20 course (int32, 1e-5 deg), 24 satellites, 25 fix (2 = 2D, 3 = 3D), 26 HDOP (uint16, 0.01), 28 speed down (int32, mm/s), 32 horizontal and 34 vertical accuracy (uint16, cm, 0 = not reported) |
   | 3 | Compass (HMC5883L) | big-endian int16: 0/2/4 field x/y/z in sensor counts |
   | 6 | RC | little-endian uint16: 0 to 11, six channels in us |
+  | 8 (proposal) | Battery, as the converter measures it | little-endian uint16, mV at the converter's inputs: 0 voltage signal (1/21 of the battery), 2 current signal (7.5 mV per ampere) |
   | - | Motors, Linux to E902 | **open**: no packet exists |
 
   * **No barometer** (owner, 2026-12-26): the aircraft has none and `baro_hardware` is `NONE`. INAV takes height from GPS and the accelerometer.
