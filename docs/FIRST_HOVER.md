@@ -10,6 +10,7 @@ goes, and what can go wrong. From the project review of 2026-12-27. **Lines mark
 | Mode | angle mode only; no position hold, no return home | compass and GPS have never flown |
 | Height and time | below 2 m, 2 minutes, 3 flights | a fall from 2 m breaks props, not the aircraft |
 | RC lost | `failsafe_procedure` LAND for these flights, not the program's default return home | return home climbs and flies on a compass nobody has seen work; without a barometer height comes from GPS only |
+| Props and tune | **decided, owner 2026-12-27**: 5030 or 5045 props (5 inch). INAV's default PID and filter values, unchanged | INAV's defaults are made for a quad of this size. 5030 first: less thrust for the same throttle, so a gentler first hover; 5045 after |
 | Notches | owner decides (F2); INAV's own filters stay on either way | ours have seen no real gyro data |
 | Before it | the airframe hovers with a standard INAV flight controller | proves frame, ESCs, props and receiver, and gives the log to compare with |
 | Passed when | 0 IMU packets lost, 0 motor stops by the FPGA, the log opens in Blackbox Explorer | |
