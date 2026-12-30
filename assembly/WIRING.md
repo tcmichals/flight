@@ -61,12 +61,14 @@ Each step with the current limiter, and only when the one before was right.
 2. FCHUB alone: `5V` pad 4.9 to 5.2 V. Every corner has the battery's voltage, the right way round. Pin `V`: note what it carries.
 3. FCHUB and top board without modules: 5 V at the sockets, right pins.
 4. A7Z and Nano plugged in, USB cables off: both start. A7Z temperature and 5 V measured with all cores busy.
-5. Scope on the four motor signals, **no ESC**: level and pulses while the board powers up and the FPGA loads (row M12). This decides whether the 10k goes to 3.3 V or to GND.
+5. Scope on the four motor signals, **no ESC**: level and pulses while the board powers up and the FPGA loads (row M12). Planned is 10k to 3.3 V. An ESC that then does not start its program at power-on is a problem to solve: flashing and two-way DShot need the wire high.
 6. One ESC and motor. Then the others, one by one. Order and direction (row M2), stop time (row M3).
 7. 5 V on the scope while the motors speed up and brake (row M13).
 
 ## ESC firmware: Bluejay (owner, 2026-12-30)
-Goal: Studio, A7Z and FPGA flash the ESCs through the motor wires, [SPEC-FLIGHT-28]. **Not possible yet**; what is there and what is missing is written there.
+Studio, A7Z and FPGA flash the ESCs through the motor wires, [SPEC-FLIGHT-28]. **Works in simulation; no real ESC was tried.** `abstractx-fpga/tools/esc_server.py` gives the ESC
+configurator a serial port. The FPGA needs the new design for it; the one in the Nano's flash (`9fdd750`) has no serial.
+* The motor wire must rest high for the bootloader: **10k to 3.3 V, not to GND**.
 * Read each ESC first and keep its settings and target name. Bluejay must have the same target; a wrong one can burn the ESC or the motor.
 * One ESC first, and test it before the others. The motor battery stays on while it is written: losing power then can leave an ESC without a program.
 * Two-way DShot (motor speed) needs Bluejay. The FPGA has it, in simulation only; the E902's program does not use it yet. First motor tests with normal DShot.

@@ -407,7 +407,7 @@
 * **Why**: owner, 2026-12-27. It uses the same GUI library as Studio (imgui-bundle) and separates worker and screens already.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Not implemented yet**: all of it. The ESC repository has a first `studio_plugin/esc_plugin.py`, not tried with our boards. Missing on our side: INAV's Linux build has no ESC passthrough (`target/SITL/target.h` switches it off), and no document of `abstractx-fpga` describes a serial connection on the motor pin. The ESC repository names no licence; the owner has to add one.
+* **Not implemented yet**: the Studio plugin. The ESC repository has a first `studio_plugin/esc_plugin.py`, not tried with our boards. **There since 2026-12-30, in simulation only**: serial on the motor wire and a server that ESC configurators connect to (`abstractx-fpga` [SPEC-FAB-19], [SPEC-FAB-20]). It runs with the E902's link program instead of the flight program, so INAV needs no passthrough and can not arm meanwhile. Missing: a real ESC, the A7Z in between, the screens in Studio. The ESC repository names no licence; the owner has to add one.
 
 ### `[SPEC-FLIGHT-29]` One Folder for Building the Aircraft
 * **Requirement**: `assembly/` holds the parts list, the wiring from the battery to the motors, and the plan of our own board. One list of parts, no copy elsewhere.

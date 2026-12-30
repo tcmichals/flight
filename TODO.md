@@ -29,7 +29,7 @@ Measured values: `inav-real/engineering_log.md`.
 - [ ] Studio plugin with live data from the A7Z: links, control step times, temperature, CPU load ([SPEC-FLIGHT-25]).
 - [ ] Video started and stopped by an INAV switch: `vision-stream-board` is on the board and stays its own process, away from the flight core.
 - [ ] Frame (owner is choosing), parts and wiring: `assembly/`. The FCHUB-12S V2 is the bottom board if it fits.
-- [ ] ESC firmware Bluejay (owner, 2026-12-30), flashed by Studio through A7Z and FPGA ([SPEC-FLIGHT-28]): serial on the motor pin in `abstractx-fpga`, a path past INAV, the plugin.
+- [ ] ESC firmware Bluejay (owner, 2026-12-30), flashed by Studio through A7Z and FPGA ([SPEC-FLIGHT-28]). Serial on the motor pin and the server for the configurator are there, in simulation. Next: new FPGA design on the Nano, one ESC on the bench, read before writing; then the Studio plugin.
 - [ ] E902: switch on two-way DShot and hand the motor speeds to INAV for its RPM filter. After the first motor tests.
 - [ ] Carrier board with the Tang Nano 20K (owner, 2026-12-30; not the Primer 25K): net list from `abstractx-fpga/hw/tang_nano20k/SPECIFICATION.md` [SPEC-TN20K-04] and AbstractX's `CUBIE_A7Z_E902_WIRING.md`, then schematic, then layout.
 

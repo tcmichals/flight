@@ -74,7 +74,7 @@ Drawn with KiCad.
 | U1 | 74LVC245 at 3.3 V | the FPGA takes 3.3 V only; a receiver may give 5 V. A 10k resistor to GND on each input: an open one must read "no signal" |
 | U2 | 74AHCT1G125 at 5 V | 3.3 V data is too low for LEDs at 5 V |
 | C1, D1 | large capacitor and TVS diode at J9 | the 5 V dips when the motors pull (row M13); value from a measurement |
-| R | 10k at each motor signal: to 3.3 V as [SPEC-TN20K-04] says, or to GND if an ESC then does not start its program (row M12, on the bench); 33 ohm in series in clock and data of the link | [SPEC-TN20K-04]; less ringing |
+| R | 10k at each motor signal: to 3.3 V as [SPEC-TN20K-04] says; flashing ESCs and two-way DShot need it so. The place for GND is only for the case that an ESC does not start its program with a high wire (row M12, on the bench); 33 ohm in series in clock and data of the link | [SPEC-TN20K-04]; less ringing |
 
 ## To settle before drawing
 1. Frame: free space, mounting holes and height for the stack, and whether the FCHUB fits.
