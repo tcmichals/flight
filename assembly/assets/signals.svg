@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1540 528" width="1540" height="528" role="img" aria-labelledby="t d">
+<title id="t">Signals: who is wired to whom</title>
+<desc id="d">The IMU and the GPS with compass are wired to the Cubie A7Z's header and read by its E902 core. The A7Z talks to the Tang Nano 20K over five wires. The Nano reads the receiver and drives the LED strip and four motor signals. The motor signals go through the FCHUB's 8-pin plug to its corners and from there to the four ESCs.</desc>
+<defs>
+<marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
+<marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
+<marker id="a4ade80" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#4ade80"/></marker>
+<marker id="a4ade80s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#4ade80"/></marker>
+<marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#64748b"/></marker>
+<marker id="a64748bs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#64748b"/></marker>
+<marker id="a7dd3fc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a7dd3fcs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#7dd3fc"/></marker>
+<marker id="a9fb3d9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#9fb3d9"/></marker>
+<marker id="a9fb3d9s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#9fb3d9"/></marker>
+<marker id="ab79cff" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#b79cff"/></marker>
+<marker id="ab79cffs" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#b79cff"/></marker>
+<marker id="af5b942" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f5b942"/></marker>
+<marker id="af5b942s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f5b942"/></marker>
+<marker id="af87171" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#f87171"/></marker>
+<marker id="af87171s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f87171"/></marker>
+</defs>
+<rect width="100%" height="100%" rx="18" fill="#0f1a30"/>
+<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">Signals: who is wired to whom</text>
+<path d="M230 146 L450 146 L450 244" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M230 296 L350 296" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M230 446 L450 446 L450 348" fill="none" stroke="#9fb3d9" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a9fb3d9)"/>
+<path d="M550 296 L670 296" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)" marker-start="url(#a9fb3d9s)"/>
+<path d="M770 198 L770 244" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M770 348 L770 394" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M870 296 L990 296" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<path d="M1190 296 L1310 296" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
+<rect x="30" y="94" width="200" height="104" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="130" y="142" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">IMU ICM-42688-P</text>
+<text x="130" y="163" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">SPI, 5 signals</text>
+<rect x="30" y="244" width="200" height="104" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="130" y="292" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">GPS and compass</text>
+<text x="130" y="313" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">UART, I2C</text>
+<rect x="30" y="394" width="200" height="104" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
+<text x="130" y="433.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ADS1015, later</text>
+<text x="130" y="454.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">battery voltage</text>
+<text x="130" y="471.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">and current</text>
+<rect x="350" y="244" width="200" height="104" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
+<text x="450" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Cubie A7Z</text>
+<text x="450" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">INAV on Linux,</text>
+<text x="450" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">drivers on the E902</text>
+<rect x="670" y="244" width="200" height="104" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="770" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Tang Nano 20K</text>
+<text x="770" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">motor signals,</text>
+<text x="770" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">RC, LEDs</text>
+<rect x="670" y="94" width="200" height="104" rx="12" fill="#122b22" stroke="#4ade80" stroke-width="2"/>
+<text x="770" y="133.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Receiver</text>
+<text x="770" y="154.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">6 PWM wires,</text>
+<text x="770" y="171.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">3.3 V only</text>
+<rect x="670" y="394" width="200" height="104" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
+<text x="770" y="442" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">LED strip</text>
+<text x="770" y="463" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">WS2812, 5 V</text>
+<rect x="990" y="244" width="200" height="104" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="1090" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">FCHUB-12S V2</text>
+<text x="1090" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">8-pin plug to</text>
+<text x="1090" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">the four corners</text>
+<rect x="1310" y="244" width="200" height="104" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
+<text x="1410" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">4 ESCs</text>
+<text x="1410" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">signal and GND</text>
+<text x="1410" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">at each corner</text>
+<rect x="567.7" y="272" width="84.6" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="610" y="287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">SPI 10 MHz</text>
+<rect x="896.8" y="272" width="66.5" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="930" y="287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">S1 to S4</text>
+</svg>

@@ -10,6 +10,7 @@ Paths below are relative to the workspace root, and each project is at the commi
 | :--- | :--- |
 | [GUIDE.md](GUIDE.md) | Get the workspace, build, fly a simulated flight, see the state |
 | [FIRST_HOVER.md](FIRST_HOVER.md) | **The plan**: what the first hover is, goals with numbers, first day with the board, risks |
+| [../assembly/](../assembly/README.md) | **Building the quad**: parts list, wiring from battery to motors, carrier board |
 | [FLIGHT_READY.md](FLIGHT_READY.md) | **What works, what is missing, may it fly**; judged by `tools/check_status.py` |
 | [ASSESSMENT.md](ASSESSMENT.md) | Ours against INAV, Betaflight and ArduPilot, without flattery |
 | [LESSONS.md](LESSONS.md) | How we got here, what not to repeat, triage of the old code |

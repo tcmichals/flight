@@ -1,0 +1,72 @@
+# Wiring
+<!-- @impl [SPEC-FLIGHT-29] docs/SPECIFICATION.md: wiring of the aircraft, battery included. -->
+
+A plan. Tried on the bench until now: A7Z with IMU, GPS, compass and FPGA (2026-12-30). **Never connected: battery, FCHUB, ESCs, motors, receiver.**
+Pins of the A7Z and the FPGA belong to `AbstractX/docs/tier3_targets/hardware/CUBIE_A7Z_E902_WIRING.md` and `abstractx-fpga/hw/tang_nano20k/SPECIFICATION.md`
+[SPEC-TN20K-04]; if this page differs, those are right. FCHUB: Matek's [quick start guide](https://www.mateksys.com/downloads/Manual/FCHUB-12S-V2_Manual.pdf), Rev 1.0.
+
+## Rules
+1. **No props** until the checklist allows them.
+2. Battery off before any wire is touched.
+3. Only one 5 V source at a time: FCHUB **or** USB. Whether the A7Z's and the Nano's USB 5 V is joined to their 5 V pins is not checked yet.
+4. Battery voltage never reaches the top board. **The `V` pin of the FCHUB's 8-pin plug carries 12 V or battery voltage: leave it out of the cable.**
+
+## Power
+![Battery through a current limiter to the FCHUB, from there to four ESCs and motors, and 5 V to the top board](assets/power.svg)
+
+| From | To | Wire |
+| :--- | :--- | :--- |
+| Battery XT60, + and - | FCHUB, large pads + and - at its short edge | AWG 12, short |
+| Capacitor 1000 uF, 35 V: long leg to +, striped side to - | the same pads | as short as possible. **Reversed it bursts** |
+| FCHUB corner + and - | ESC of that corner, + and - | AWG 16 |
+| ESC, three pads | motor, three wires | any order; exchange two wires to turn the other way |
+| FCHUB `5V` and `G` | top board J9 | AWG 20, twisted |
+
+The FCHUB's 5 V gives 5 A, 6 A for a moment. The users' sum is not measured (A7Z, Nano, GPS, receiver, LEDs).
+
+## Motors: which corner
+Battery pads to the **rear**, parts side up. Then the labels of the FCHUB fit INAV's order for a quad in X. Seen from above, nose up:
+
+| | Left | Right |
+| :--- | :--- | :--- |
+| **Front** | motor 4, `S4`, clockwise | motor 2, `S2`, counter-clockwise |
+| **Rear** | motor 3, `S3`, counter-clockwise | motor 1, `S1`, clockwise |
+
+This is read from the drawing and INAV's order; row M2 of the checklist proves it. Turned another way, or upside down, the corners are wrong.
+
+## Signals
+![IMU, GPS and later the ADS1015 to the A7Z; A7Z to the Nano 20K; receiver, LEDs and four motor signals at the Nano; motor signals through the FCHUB to the ESCs](assets/signals.svg)
+
+Top board J5 to the FCHUB's 8-pin JST-SH plug, in the order printed on the FCHUB:
+
+| FCHUB | S4 | S3 | S2 | S1 | TLM | Cur | G | V |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Goes to | FPGA 54 | FPGA 56 | FPGA 41 | FPGA 42 | open | ADS1015 A1, later | GND | **not wired** |
+
+* From the FCHUB's corner, `S` and `G` go to that ESC's signal wire and signal ground, twisted. `TLM` stays open: these ESCs have no such wire.
+* IMU, GPS, compass, FPGA link, receiver and LEDs: nets and header pins in [CARRIER_BOARD.md](CARRIER_BOARD.md), "Nets".
+* A receiver that gives 5 V signals needs U1 between; directly at the FPGA only 3.3 V.
+
+## Battery measurement, later (owner: ADS1015 not connected yet)
+| FCHUB | ADS1015 | Values |
+| :--- | :--- | :--- |
+| `1/21 VBat` | A0 | 16.8 V gives 0.80 V; at most 2.86 V. Voltage scale 2100 in INAV |
+| `Cur` | A1 | 0 to 3.3 V for 0 to 440 A: 100 A gives 0.75 V. Current scale 75 in INAV |
+
+No resistors are needed: the FCHUB has the divider. The ADS1015 is supplied with 3.3 V.
+
+## First power-on, no props
+Each step with the current limiter, and only when the one before was right.
+1. Nothing connected: measure battery + to - at the FCHUB with a meter. No short.
+2. FCHUB alone: `5V` pad 4.9 to 5.2 V. Every corner has the battery's voltage, the right way round. Pin `V`: note what it carries.
+3. FCHUB and top board without modules: 5 V at the sockets, right pins.
+4. A7Z and Nano plugged in, USB cables off: both start. A7Z temperature and 5 V measured with all cores busy.
+5. Scope on the four motor signals, **no ESC**: level and pulses while the board powers up and the FPGA loads (row M12). This decides whether the 10k goes to 3.3 V or to GND.
+6. One ESC and motor. Then the others, one by one. Order and direction (row M2), stop time (row M3).
+7. 5 V on the scope while the motors speed up and brake (row M13).
+
+## ESC firmware: Bluejay (owner, 2026-12-30)
+Goal: Studio, A7Z and FPGA flash the ESCs through the motor wires, [SPEC-FLIGHT-28]. **Not possible yet**; what is there and what is missing is written there.
+* Read each ESC first and keep its settings and target name. Bluejay must have the same target; a wrong one can burn the ESC or the motor.
+* One ESC first, and test it before the others. The motor battery stays on while it is written: losing power then can leave an ESC without a program.
+* Two-way DShot (motor speed) needs Bluejay. The FPGA has it, in simulation only; the E902's program does not use it yet. First motor tests with normal DShot.

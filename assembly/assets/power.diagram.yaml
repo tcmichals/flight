@@ -1,0 +1,32 @@
+title: "Power: battery, FCHUB-12S V2, ESCs and 5 V"
+desc: The 4-cell battery goes through an XT60 plug, and on the bench through a current limiter, to the FCHUB-12S V2. A large capacitor sits on its battery pads. Battery voltage goes from the corners of the FCHUB to four 30 A ESCs, and from each ESC to its motor. The FCHUB's 5 V converter feeds the top board, and from there the Cubie A7Z, the Tang Nano 20K, the GPS, the receiver and the LEDs. The IMU gets 3.3 V from the A7Z.
+grid: {col: 205, row: 92, gap_x: 78, gap_y: 44}
+nodes:
+  - {id: bat, label: "Battery", text: ["4S LiPo, 16.8 V full", "XT60 plug"], at: [0, 0.95], kind: warn}
+  - {id: lim, label: "Current limiter", text: ["on the bench only,", "for each first power-on"], at: [1, 0.95], kind: muted}
+  - {id: hub, label: "FCHUB-12S V2", text: ["bottom board", "5 V, 5 A converter"], at: [2, 0.95], kind: hw}
+  - {id: cap, label: "Capacitor", text: ["on the battery pads,", "low ESR, 35 V"], at: [2, 0], kind: muted}
+  - {id: e1, label: "ESC 1 + motor 1", text: ["rear right"], at: [0, 2.3], kind: warn}
+  - {id: e2, label: "ESC 2 + motor 2", text: ["front right"], at: [1, 2.3], kind: warn}
+  - {id: e3, label: "ESC 3 + motor 3", text: ["rear left"], at: [2, 2.3], kind: warn}
+  - {id: e4, label: "ESC 4 + motor 4", text: ["front left"], at: [3, 2.3], kind: warn}
+  - {id: top, label: "Top board, J9", text: ["5 V and GND in,", "D1 and C1"], at: [4, 0.95], kind: accent}
+  - {id: a7z, label: "Cubie A7Z", text: ["header 2 and 4: 5 V", "header 6: GND"], at: [4, 2.3]}
+  - {id: nano, label: "Tang Nano 20K", text: ["5 V pin, GND"], at: [5, 2.3]}
+  - {id: imu, label: "IMU", text: ["3.3 V from A7Z", "header 1"], at: [4, 3.4], kind: mem}
+  - {id: load, label: "Other 5 V users", text: ["GPS, receiver, LEDs"], at: [5, 0.95], kind: soft}
+edges:
+  - {from: bat, to: lim, kind: warn}
+  - {from: lim, to: hub, kind: warn}
+  - {from: hub, to: cap, kind: warn, arrow: false}
+  - {from: hub, to: e1, kind: warn, route: vhv}
+  - {from: hub, to: e2, kind: warn, route: vhv}
+  - {from: hub, to: e3, kind: warn}
+  - {from: hub, to: e4, kind: warn, route: vhv}
+  - {from: top, to: a7z}
+  - {from: a7z, to: imu}
+  - {from: hub, to: top, label: "5 V"}
+  - {from: top, to: nano, route: vhv}
+  - {from: top, to: load}
+notes: ["Red: battery voltage, thick wire. It never touches the top board.",
+        "5 V goes from the FCHUB's 5V and G pads to J9 with two thick wires (AWG 20). It also feeds the Nano 20K."]

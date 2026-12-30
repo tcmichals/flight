@@ -1,0 +1,86 @@
+# Carrier board for the quad (proposal, 2026-12-30)
+<!-- @impl [SPEC-FLIGHT-29] docs/SPECIFICATION.md: the top board. -->
+
+Replaces the jumper wires (risk 4 in [FIRST_HOVER.md](../docs/FIRST_HOVER.md), row D10 in [FLIGHT_READY.md](../docs/FLIGHT_READY.md)). Nothing here is drawn or built.
+Pins: `AbstractX/docs/tier3_targets/hardware/CUBIE_A7Z_E902_WIRING.md` and `abstractx-fpga/hw/tang_nano20k/SPECIFICATION.md` [SPEC-TN20K-04];
+if this page differs, those are right. IMU, GPS, compass and FPGA link ran with these pins on 2026-12-30. Motors, RC inputs and LEDs did not run that day.
+
+## Idea: cheap because it holds bought modules
+* The board has sockets, connectors and a few small parts. No BGA, no fine pitch, all of it can be soldered by hand.
+* A7Z (65 x 30 mm) plugged in on one side, Tang Nano 20K (54.04 x 22.55 mm) on the other. About 70 x 40 mm, to be fitted to the frame.
+* 4 layers, with a whole ground layer: the 10 MHz link failed on the bench without a good ground.
+* Motor current never crosses this board. It stays on the FCHUB-12S and the ESCs.
+
+## Two boards, one of them bought
+| | Top board | Bottom board |
+| :--- | :--- | :--- |
+| Which | this PCB | Matek FCHUB-12S V2 (owner's part, 2026-12-30) |
+| Job | electronics (owner) | mounts to the quad, battery, 5 V, plug to the ESCs |
+| Holds | A7Z, Nano 20K, IMU; GPS, LED and receiver connectors | battery pads, 5 V converter, current sensor, four corners for the ESCs |
+| Between them | 4 spacers with rubber dampers; one 8-pin cable with the motor signals; two wires for 5 V | |
+
+* The FCHUB already takes the four motor signals from an 8-pin plug to its corners. So a second PCB of our own is not needed, **if its 50 x 55 mm fit the frame**.
+* The IMU goes near the middle of the quad, on the top board behind the dampers, away from the motor and battery wires.
+* A cable, not a stiff plug between the boards: a plug would pass the shaking around the dampers.
+* Size of the top board: after the frame is chosen. Narrow frame: A7Z and Nano one behind the other, about 125 x 36 mm. Otherwise one on each side, about 70 x 40 mm.
+* Motors, ESCs and the way the battery is wired: [WIRING.md](WIRING.md). Parts: [BOM.md](BOM.md).
+
+## Connectors
+| | To | Pins |
+| :--- | :--- | :--- |
+| J1 | A7Z, 2 x 20 socket, 2.54 mm | see the nets |
+| J2 | Nano 20K, two rows of sockets | see the nets |
+| J3 | IMU breakout ICM-42688-P, on a soft mount, short cable | 3.3 V, GND, SCLK, MOSI, MISO, CS, INT1 |
+| J4 | GPS and compass, 6 pins | 5 V, GND, TX, RX, SDA, SCL |
+| J5 | FCHUB, 8 pins | S4, S3, S2, S1, free, current, GND, **free**: the FCHUB's last pin carries 12 V or battery voltage |
+| J6 | Receiver, 6 PWM channels | 5 V, GND, 6 signals |
+| J7 | LED strip, 3 pins | 5 V, GND, data |
+| J8 | ADS1015 board, 6 pins; left empty at first | 3.3 V, GND, SDA, SCL, battery voltage, current |
+| J9 | 5 V in | 5 V, GND |
+| J10 | A7Z console, 3 pins | GND, TX, RX |
+
+Proposed types, all with a lock or soldered, because this board shakes:
+| | Type | Why |
+| :--- | :--- | :--- |
+| J9, 5 V in | JST-XH, 2 pins, and two large solder pads beside it | 3 A a contact. **Not XT30**: that is a battery plug, and the battery on this input destroys everything |
+| J5, FCHUB | JST-SH, 8 pins, and solder pads | the FCHUB has the same plug |
+| J3, J4, J8 | JST-GH, 7, 6 and 6 pins | they lock; common on flight controllers; about 1 A a contact |
+| J6, receiver | 2.54 mm pins, 3 x 6 | fits normal servo cables |
+| J7, LED strip | JST-XH, 3 pins | current of the strip; limit it in software |
+| J1, J2 | 2.54 mm sockets, and a screw or strap for each module | sockets alone let go when it shakes |
+| J10 | 2.54 mm pins, 3 | bench only |
+
+Drawn with KiCad.
+
+## Nets
+| Net | A7Z header | Nano 20K FPGA pin | Goes to |
+| :--- | :--- | :--- | :--- |
+| FPGA_CS, FPGA_CLK | 7, 11 | 27, 28 | |
+| FPGA_IO0, FPGA_IO1 | 29, 31 | 25, 26 | |
+| FPGA_INT | 37 | 29 | |
+| IMU_SCLK, MOSI, MISO | 22, 13, 15 | | J3 |
+| IMU_CS, IMU_INT1 | 36, 33 | | J3 |
+| GPS TX, GPS RX | 18, 16 | | J4 |
+| SDA, SCL | 3, 5 | | J4, J8 |
+| MOTOR 1 to 4 | | 42, 41, 56, 54 | J5, each with a place for 10k to the Nano's 3.3 V or to GND |
+| RC 1 to 6 | | 48, 55, 74, 77, 30, 31 | J6 through U1 |
+| LED data | | 80 | J7 through U2 |
+| 5 V | 2, 4 | 5 V pin | J9, J4, J6, J7 |
+| 3.3 V sensors | 1, 17 | | J3, J8. **Never joined to the Nano's 3.3 V**, which feeds the motor pull-ups and U1 |
+
+## Small parts
+| | Part | Why |
+| :--- | :--- | :--- |
+| U1 | 74LVC245 at 3.3 V | the FPGA takes 3.3 V only; a receiver may give 5 V. A 10k resistor to GND on each input: an open one must read "no signal" |
+| U2 | 74AHCT1G125 at 5 V | 3.3 V data is too low for LEDs at 5 V |
+| C1, D1 | large capacitor and TVS diode at J9 | the 5 V dips when the motors pull (row M13); value from a measurement |
+| R | 10k at each motor signal: to 3.3 V as [SPEC-TN20K-04] says, or to GND if an ESC then does not start its program (row M12, on the bench); 33 ohm in series in clock and data of the link | [SPEC-TN20K-04]; less ringing |
+
+## To settle before drawing
+1. Frame: free space, mounting holes and height for the stack, and whether the FCHUB fits.
+2. A7Z: position of the header and holes, from Radxa's drawing.
+3. Nano 20K: which header pin carries which FPGA pin, row distance, and whether its USB 5 V is joined to its 5 V pin (two supplies at once).
+4. IMU breakout: its size, pin order and axes.
+5. 5 V: the FCHUB gives 5 A. The A7Z's peak was not measured.
+6. Receiver: six PWM wires, or a serial receiver (one wire, and it says when the transmitter is lost). Serial needs a new FPGA block.
+7. Order: motors only after rows M12 and M13 on the bench.

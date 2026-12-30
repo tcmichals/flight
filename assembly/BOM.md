@@ -1,0 +1,67 @@
+# Parts list
+<!-- @impl [SPEC-FLIGHT-29] docs/SPECIFICATION.md: one list of parts. -->
+
+State on 2026-12-30. **Have**: named by the owner or seen on the bench. **Buy**, **Decide**: not there. Prices were not looked up.
+Values marked "shop" come from sellers' pages and were not measured.
+
+## Aircraft
+| Qty | Part | State | Facts |
+| :--- | :--- | :--- | :--- |
+| 1 | Frame, 5 inch, 30.5 x 30.5 mm holes | **Decide** | first candidate TBS Source One V5: 226 mm, spacers 30 mm (shop). Measure first, see below |
+| 4 | Motor Racerstar 2205S | Have | 2 to 4 cells, 5 inch props, M3 screws (shop). KV: read it from the motor. Current up to 27.6 A (shop, for the BR2205 line) |
+| 4 | ESC Racerstar RS30A V2 | Have | 2 to 4 cells, 30 A, BLHeli_S, DShot600, no 5 V output, chip EFM8BB21 (shop) |
+| 1 | Matek FCHUB-12S V2 | Have | Matek's guide: 8 to 60 V in; 5 V 5 A; 12 V 4 A; 4 x 70 A; current sensor 440 A. 50 x 55 mm, 21 g (shop) |
+| 8+ | Props 5030 | Decide | owner, 2026-12-27: 5030 or 5045; 5030 first ([../docs/FIRST_HOVER.md](../docs/FIRST_HOVER.md)). Two directions, and spares |
+| 1 | Battery 4S LiPo with XT60 | Decide | **4 cells at most**: ESCs and motors. Capacity after the weight is known |
+| 1 | Battery strap, non-slip pad | Buy | |
+
+## Electronics
+| Qty | Part | State | Facts |
+| :--- | :--- | :--- | :--- |
+| 1 | Radxa Cubie A7Z v2, 2 GB | Have | 65 x 30 mm |
+| 1 | Heat sink for the A7Z | Decide | 57 °C at the most with all cores busy, on the bench, for 47 s (2026-12-30) |
+| 1 | Sipeed Tang Nano 20K | Have | 54.04 x 22.55 mm; design in its flash |
+| 1 | IMU breakout ICM-42688-P | Have | ran on 2026-12-30 |
+| 1 | GPS (u-blox 8) with compass | Have | ran on 2026-12-30 |
+| 1 | ADS1015 breakout | Have, not connected (owner) | battery voltage and current, later |
+| 1 | Receiver and transmitter | **Decide** | six PWM wires work with today's FPGA. A serial receiver needs a new FPGA block |
+| 1 | WS2812 strip | Decide | up to 60 mA for each LED at full white (general knowledge): 8 LEDs are 0.5 A |
+
+## Top board (one PCB)
+| Qty | Part | State |
+| :--- | :--- | :--- |
+| 1 | PCB, 4 layers | to be drawn |
+| 1 | U1 74LVC245, 3.3 V, SO-20 | Buy |
+| 1 | U2 74AHCT1G125, 5 V, SOT-23-5 | Buy |
+| 1 | D1 TVS diode, 5 V type (SMBJ5.0A or similar) | Buy |
+| 1 | C1 at J9 | value after row M13; plan 470 uF, 10 V, low ESR |
+| 6 | 100 nF at U1, U2 and the 3.3 V and 5 V connectors | Buy |
+| 10 | 10k, 0805: 4 at the motor signals, 6 at the RC inputs | Buy |
+| 3 | 33 ohm, 0805: clock and data of the link | Buy |
+| 1 + 2 | Sockets 2.54 mm: 2 x 20 for the A7Z, 1 x 20 twice for the Nano | Buy |
+| 1 | JST-SH 1.0 mm, 8 pins (J5), and its cable | Buy |
+| 1, 2 | JST-GH, 7 pins (J3), 6 pins (J4, J8) | Buy |
+| 1 each | JST-XH, 2 and 3 pins (J9, J7) | Buy |
+| 1 | Pins 2.54 mm: 3 x 6 (J6), 1 x 3 (J10) | Buy |
+
+## Wire, protection and tools
+| Qty | Part | State | Why |
+| :--- | :--- | :--- | :--- |
+| 1 | XT60 with wire AWG 12 | Buy | battery to FCHUB |
+| - | Silicone wire AWG 16, red and black | Buy | FCHUB to each ESC |
+| - | Silicone wire AWG 20, red and black | Buy | 5 V to the top board |
+| 1 | Capacitor 1000 uF, 35 V, low ESR | Buy | at the battery pads: takes the voltage peaks of the ESCs |
+| 8 | M3 rubber dampers | Buy | top board; motor shaking disturbs the gyro |
+| 1 set | M3 screws and spacers, nylon at the boards | Buy | length after the frame |
+| 1 | **Current limiter ("smoke stopper") with XT60** | **Buy first** | a wiring fault then costs nothing |
+| 1 | Flight controller that runs INAV | Decide | the first hover plan wants the airframe flown with a normal one before ours |
+| 1 | Scope or logic analyser | Decide | rows M3, M12 and M13 can not be judged without one |
+
+## Measure first
+| | What | Needed for |
+| :--- | :--- | :--- |
+| 1 | FCHUB: hole distance and outline | Matek's drawing fits 30.5 mm and 50 x 54.5 mm, by its proportions. **50 mm is wide for a 5 inch frame**: its spacers may be in the way |
+| 2 | Frame: free width and length between the spacers, height | the FCHUB (50 x 55 mm), the A7Z (30 mm wide) |
+| 3 | ESC: length and width; width of the frame's arm | first version: 28 x 13 mm (shop); V2 unknown |
+| 4 | Motor: distance of its screw holes | expected 16 x 19 mm, not confirmed |
+| 5 | A7Z: current at 5 V, all cores and video running | is 5 A enough for all |

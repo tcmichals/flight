@@ -407,4 +407,12 @@
 * **Why**: owner, 2026-12-27. It uses the same GUI library as Studio (imgui-bundle) and separates worker and screens already.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Not implemented yet**: all of it. Missing on our side: INAV's Linux build has no ESC passthrough (`target/SITL/target.h` switches it off), and no document of `abstractx-fpga` describes a serial connection on the motor pin. The ESC repository names no licence; the owner has to add one.
+* **Not implemented yet**: all of it. The ESC repository has a first `studio_plugin/esc_plugin.py`, not tried with our boards. Missing on our side: INAV's Linux build has no ESC passthrough (`target/SITL/target.h` switches it off), and no document of `abstractx-fpga` describes a serial connection on the motor pin. The ESC repository names no licence; the owner has to add one.
+
+### `[SPEC-FLIGHT-29]` One Folder for Building the Aircraft
+* **Requirement**: `assembly/` holds the parts list, the wiring from the battery to the motors, and the plan of our own board. One list of parts, no copy elsewhere.
+* **Requirement**: each part says whether it is there, to buy or to decide. A value says where it comes from; a seller's value is marked and is not a measurement.
+* **Requirement**: the wiring page says which wires were tried and which never. Pins stay with the project that owns them, and are linked.
+* **Why**: owner, 2026-12-30: battery and motors had no wiring plan and no parts list.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `assembly/README.md`, `assembly/BOM.md`, `assembly/WIRING.md`, `assembly/CARRIER_BOARD.md`

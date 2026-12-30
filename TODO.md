@@ -18,6 +18,21 @@ What must be true before a flight is in `docs/FLIGHT_READY.md`; this list holds 
 
 Owner to decide: which Betaflight features matter most.
 
+## Found on the A7Z on 2026-12-30, in this order
+Measured values: `inav-real/engineering_log.md`.
+- [ ] **1 of 14 starts of INAV has late control steps the whole time.** Find the cause before motors: many short starts with `INAV_TRACE`, and the time of each wake-up.
+- [x] AbstractX `gpio_irq`: a pin left on by the program before hung the next one. Fixed and shown on the board.
+- [x] The Nano's design is in its flash (`abstractx-fpga` `9fdd750`). Still to do: a real power-off, then the link test.
+- [ ] Owner: receiver wired to the FPGA (six PWM wires, 3.3 V only), then RC on the bench.
+- [ ] INAV set up on the board: accelerometer and compass calibrated, `failsafe_throttle`, `align_mag`. Without these it does not arm, with RC or without.
+- [ ] Later (owner, 2026-12-30: not connected yet): battery. The converter is an ADS1015. On the compass's I2C bus (header 3 and 5), read by the E902, supplied with 3.3 V. Missing: its driver on the E902 and the battery packet; INAV's side is done (`inav-real` [SPEC-IR-31]).
+- [ ] Studio plugin with live data from the A7Z: links, control step times, temperature, CPU load ([SPEC-FLIGHT-25]).
+- [ ] Video started and stopped by an INAV switch: `vision-stream-board` is on the board and stays its own process, away from the flight core.
+- [ ] Frame (owner is choosing), parts and wiring: `assembly/`. The FCHUB-12S V2 is the bottom board if it fits.
+- [ ] ESC firmware Bluejay (owner, 2026-12-30), flashed by Studio through A7Z and FPGA ([SPEC-FLIGHT-28]): serial on the motor pin in `abstractx-fpga`, a path past INAV, the plugin.
+- [ ] E902: switch on two-way DShot and hand the motor speeds to INAV for its RPM filter. After the first motor tests.
+- [ ] Carrier board with the Tang Nano 20K (owner, 2026-12-30; not the Primer 25K): net list from `abstractx-fpga/hw/tang_nano20k/SPECIFICATION.md` [SPEC-TN20K-04] and AbstractX's `CUBIE_A7Z_E902_WIRING.md`, then schematic, then layout.
+
 ## Cubie A7Z (the current target, [SPEC-FLIGHT-13])
 - [x] IMU by data-ready interrupt on the E902: 1,008.9 Hz at Linux, no gap (2026-12-23, AbstractX `20fd835`).
 - [x] GPS: u-blox 8 at 8 Hz, none lost (2026-12-23); UART4 receives by interrupt, [SPEC-E902-HAL-02].
@@ -67,7 +82,7 @@ Owner to decide: which Betaflight features matter most.
 - [ ] After the first flight: ST time-of-flight sensor looking down (owner, 2026-12-26). INAV 9.1.1 has drivers for VL53L0X (2.5 m) and VL53L1X (3 m), but `estimationCalculateAGL()` uses the distance only when a barometer works too, so it needs a small patch here.
 - [x] Shared memory, not RPMsg, is the E902 to Linux link on the A7Z (owner, 2026-12-26, [SPEC-FLIGHT-17]). The new INAV program has to use it; `inav_linux_sbc` still starts with RPMsg unless given `--link shm`.
 - [ ] Find why both links are about 0.5 ms late on an idle board.
-- [ ] Carrier board for the A7Z, the Primer 25K module and the IMU (`abstractx-fpga/hw/primer25k/CARRIER.md`): the A7Z's measurements, the IMU breakout, stacked or side by side.
+- [ ] Carrier board for the A7Z, the Tang Nano 20K and the IMU (it was planned with the Primer 25K until 2026-12-30: `abstractx-fpga/hw/primer25k/CARRIER.md`): the A7Z's measurements, the IMU breakout, stacked or side by side.
 - [ ] E902 reads RC from the FPGA; motor output through the FPGA.
 - [x] Simulate AbstractX's E902 SPI driver against the `abstractx-fpga` RTL: `sim_test_e902_fpga_cosim` in AbstractX (2026-12-24). A Tang Nano 20K is connected to the A7Z.
 - [ ] AbstractX: `test_fpga_link_wire` does not link in a Debug build (undefined `hal::spi2()`, `hal::Timer::get_ticks()`), so CI's "Static checks" fails since `b56f274`. Optimized builds link.
