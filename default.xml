@@ -19,7 +19,7 @@
   <!-- Layer 0 — Foundation: C++20 runtime, TLP wire contract, SpecTrace tools, and Studio + Plugin SDK.
        No sync-s: it pulls MicroPython's submodules recursively (1.8 GB). CMakeLists.txt fetches what a build needs. -->
   <project name="AbstractX" path="AbstractX" upstream="main"
-           revision="0823d0f8ca287a96975719a63ab1db654a61e985"/>
+           revision="ae051a7249f8db59f2802cfecb86689ac61cf40c"/>
 
   <!-- Layer 1 — Consumers: depend on AbstractX via ABSTRACTX_PATH (never copy its headers, tools, or Studio SDK). -->
   <!-- The program that will fly: main of the inav repository, checked out as inav-real. -->
@@ -35,10 +35,10 @@
            revision="316da70cb618e5e95a2719486b8189d381e49c6b"/>
   <!-- FPGA IP for small boards (Wishbone + AXI-Stream blocks, Dual-SPI host link, Studio plugin). -->
   <project name="abstractx-fpga" path="abstractx-fpga" upstream="main"
-           revision="55721c05fce449d073b3e7cd67b5874795d9f34a"/>
+           revision="f1e3866c786616995f592e6e6daff019a0d044f9"/>
   <!-- RP2040/RP2350-ISA PIO block, program library, and Verilator single-step debugger. -->
   <project name="pio2" path="pio2" upstream="main"
-           revision="d7b5f230726cff16b2a3e99276bfc7ae0e5d0657"/>
+           revision="31a549e3246c84c96616ce23f496c51d865d00fd"/>
   <!-- Pico 2 offload firmware ([SPEC-FLIGHT-12]). -->
   <project name="abstractx-pico2-offload" path="abstractx-pico2-offload" upstream="main"
            revision="7af6c4b802f624b87ef022fe68679f5eaa064865"/>
