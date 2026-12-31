@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1540 528" width="1540" height="528" role="img" aria-labelledby="t d">
 <title id="t">Signals: who is wired to whom</title>
-<desc id="d">The IMU and the GPS with compass are wired to the Cubie A7Z's header and read by its E902 core. The A7Z talks to the Tang Nano 20K over five wires. The Nano reads the receiver and drives the NeoPixel bar and four motor signals. The motor signals go through the FCHUB's 8-pin plug to its corners and from there to the four ESCs. The camera goes straight to the A7Z.</desc>
+<desc id="d">The IMU and the GPS with compass are wired to the Cubie A7Z's header and read by its E902 core. The A7Z talks to the Tang Nano 20K over five wires. The Nano reads the receiver and drives the NeoPixel bar and four motor signals. The four motor signals go through one 8-pin cable to the ESC board in the stack, which turns the four motors. The same cable brings back one current signal. The camera goes straight to the A7Z.</desc>
 <defs>
 <marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
 <marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
@@ -56,13 +56,12 @@
 <text x="770" y="442" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">NeoPixel bar</text>
 <text x="770" y="463" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">WS2812, 5 V</text>
 <rect x="990" y="244" width="200" height="104" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
-<text x="1090" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">FCHUB-12S V2</text>
-<text x="1090" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">8-pin plug to</text>
-<text x="1090" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">the four corners</text>
+<text x="1090" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ESC board</text>
+<text x="1090" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">8-pin plug:</text>
+<text x="1090" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">GND, S1 to S4, current</text>
 <rect x="1310" y="244" width="200" height="104" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
-<text x="1410" y="283.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">4 ESCs</text>
-<text x="1410" y="304.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">signal and GND</text>
-<text x="1410" y="321.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">at each corner</text>
+<text x="1410" y="292" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">4 motors</text>
+<text x="1410" y="313" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">three wires each</text>
 <rect x="567.7" y="272" width="84.6" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
 <text x="610" y="287" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">SPI 10 MHz</text>
 <rect x="896.8" y="272" width="66.5" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
