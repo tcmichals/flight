@@ -5,8 +5,10 @@ project(flight LANGUAGES C CXX ASM)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 enable_testing()
 
-# @impl [SPEC-FLIGHT-01] docs/SPECIFICATION.md: this workspace's AbstractX, passed in, never searched for.
+# @impl [SPEC-FLIGHT-01] docs/SPECIFICATION.md: this workspace's repos, passed in, never searched for.
 set(ABSTRACTX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/AbstractX" CACHE PATH "AbstractX used by every project" FORCE)
+set(ABSTRACTX_FPGA_DIR "${CMAKE_CURRENT_SOURCE_DIR}/abstractx-fpga" CACHE PATH "abstractx-fpga checkout for co-simulation" FORCE)
+set(PIO2_DIR "${CMAKE_CURRENT_SOURCE_DIR}/pio2" CACHE PATH "pio2 checkout in this workspace" FORCE)
 
 # ETL only, at the commit AbstractX pins; its other submodules are for other targets.
 if(NOT EXISTS "${ABSTRACTX_PATH}/third_party/etl/include/etl/memory_model.h")
@@ -33,7 +35,7 @@ else()
     message(WARNING "FPGA tests disabled: OSS CAD Suite (${OSS_CAD_SUITE}) or uv not found")
 endif()
 function(add_fpga_test name command)
-    add_test(NAME ${name} COMMAND bash -c "source '${OSS_CAD_SUITE}/environment' && ${command}")
+    add_test(NAME ${name} COMMAND bash -c "source '${OSS_CAD_SUITE}/environment' && export UV_PYTHON=/usr/bin/python3 ABSTRACTX_PATH='${ABSTRACTX_PATH}' && ${command}")
     set_tests_properties(${name} PROPERTIES WORKING_DIRECTORY "${FPGA_DIR}" LABELS fpga DISABLED ${FPGA_TESTS_DISABLED})
 endfunction()
 add_fpga_test(fpga-design "'${UV_EXECUTABLE}' run pytest -q")
@@ -58,8 +60,18 @@ set(FLIGHT_SPECTRACE "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectra
     --root "${CMAKE_CURRENT_SOURCE_DIR}/flight")
 add_custom_target(flight-spectrace
     COMMAND ${FLIGHT_SPECTRACE} --check-skills
+    COMMAND ${FLIGHT_SPECTRACE} --check-links
     COMMAND ${FLIGHT_SPECTRACE} --check-drift
     COMMAND ${FLIGHT_SPECTRACE} --check-verifies
+    VERBATIM)
+add_custom_target(flight-spectrace-all
+    COMMAND "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectrace_matrix.py" --root "${CMAKE_CURRENT_SOURCE_DIR}/flight" --check-skills --check-links --check-drift --check-verifies
+    COMMAND "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectrace_matrix.py" --root "${CMAKE_CURRENT_SOURCE_DIR}/abstractx-fpga" --check-skills --check-drift --check-verifies
+    COMMAND "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectrace_matrix.py" --root "${CMAKE_CURRENT_SOURCE_DIR}/pio2" --check-skills --check-drift --check-verifies
+    COMMAND "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectrace_matrix.py" --root "${CMAKE_CURRENT_SOURCE_DIR}/inav-real" --check-skills --check-drift --check-verifies
+    VERBATIM)
+add_custom_target(flight-check-status
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/flight/tools/check_status.py" "${CMAKE_CURRENT_SOURCE_DIR}"
     VERBATIM)
 add_custom_target(flight-matrix COMMAND ${FLIGHT_SPECTRACE} --matrix VERBATIM)
 add_custom_target(flight-isolation

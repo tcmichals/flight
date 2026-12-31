@@ -42,8 +42,9 @@
   | Block | Owner |
   | :--- | :--- |
   | Flight code: attitude, position, PID, mixer, navigation, failsafe, arming, settings, MSP, blackbox | upstream INAV, unmodified, plus the patch list ([SPEC-FLIGHT-15]) |
-  | INAV's build, patch list, adapter and simulator | the new project of [SPEC-FLIGHT-15] |
-  | Chip drivers (IMU, barometer, compass, ...; one per chip, inav `[SPEC-DRV-01]`) and the E902 program | `inav` |
+  | INAV's build, patch list, adapter and simulator | `inav-real` ([SPEC-FLIGHT-15]) |
+  | Chip drivers and the E902 flight program | `inav-real/board/cubie_e902` (`inav` keeps the legacy copy for comparison only) |
+  | Pico 2 offload firmware | `abstractx-pico2-offload` |
   | API, TLP bus, runtime, `hal/`, low-level drivers (SPI, I2C, UART, GPIO, DMA, timers), `IIoProcessor`, targets, transports | `AbstractX` |
   | Examples and prototype chip drivers (`applib/`) for bring-up; flight code never uses them | `AbstractX` |
   | FPGA RTL and IP, and their register maps ([SPEC-FLIGHT-08]) | `abstractx-fpga` |
@@ -78,7 +79,7 @@
 ### `[SPEC-FLIGHT-08]` abstractx-fpga Is the FPGA Path; Small Boards Carry No PIO Tile
 * **Requirement**: `abstractx-fpga` is the single source of truth for FPGA RTL, IP blocks and their register maps.
   * Transports differ by target: Tang Nano 9K/20K uses 5-wire Dual-SPI (`asp_spi_frontend`); QMTECH Zynq-7020 uses AXI4-Lite (`asp_axi_lite_bridge`).
-  * The Cubie A7Z ([SPEC-FLIGHT-13]) uses a Tang Primer 25K with `asp_spi_frontend` for motors and RC. Any other SBC may use a Pico 2 on the same link ([SPEC-FLIGHT-11]).
+  * The Cubie A7Z ([SPEC-FLIGHT-13]) uses a Tang Nano 20K with `asp_spi_frontend` for motors and RC (decided 2026-12-30, replacing Tang Primer 25K). Any other SBC may use a Pico 2 on the same link ([SPEC-FLIGHT-11]).
   * Both transports unpack into standard 64-byte TLPs over internal AXI-Stream into `asp_router`, driving `asp_wishbone_master` to access custom IP sockets (sys_regs, IMU DMA, DShot, PWM, UART, NeoPixel).
   * Small boards carry no PIO tile. On the RP2350, DShot and RC use `pio2` programs on the chip's own PIO. `inav` issues the same TLPs either way.
 * **Why**: owner's decision, 2026-11-07, confirmed 2026-11-08. Measured in `abstractx-fpga` [SPEC-FAB-02]: the whole custom design is 3,202 logic cells on the 9K; a PIO tile alone is 11,436 at 8 pins (does not fit the 9K) and 13,071 at 16 pins on the 20K.
@@ -165,7 +166,7 @@
   | :--- | :--- |
   | Linux, Cortex-A76 and A55 | Flight code: real INAV ([SPEC-FLIGHT-15]) |
   | XuanTie E902 | IMU, GPS, compass and the FPGA link: AbstractX's `allwinner_e902` target with inav's chip drivers. No flight math: it has no floating point unit |
-  | Tang Primer 25K with `abstractx-fpga` | DShot motor outputs and RC input, over SPI2 (5-wire Dual-SPI with `INT_REQ`) |
+  | Tang Nano 20K with `abstractx-fpga` | DShot motor outputs and RC input, over SPI2 (5-wire Dual-SPI with `INT_REQ`) |
 * **Requirement (motors stop by themselves)**: the FPGA sends DShot 0 when no valid motor command arrives within a timeout, whatever Linux or the E902 does. No ESC is connected before a test shows this.
 * **Requirement (later targets)**: ESP32, Pico (RP2350) and QMTECH Zynq-7020 stay targets. Flight code sees TLPs only, so moving to one of them changes the target and the transport, not `inav`'s flight code.
 * **Why**: owner's decisions, 2026-12-21 (A7Z replaces the A5E, which runs too hot) and 2026-12-23 (`abstractx-fpga` is its motor and RC path; ESP32, Pico and QMTECH are the goal after it).
@@ -214,8 +215,7 @@
 * **Why**: owner's decision, 2026-12-26. `inav` was a C++ rewrite that compiled no INAV source. Its documents said "100 % bit-exact", but its tests compared it with formulas typed by hand, so each review found new differences: 7 sign faults that all 15 tests passed, then about 55 further findings. The original INAV builds and runs unmodified on Linux, x86-64 and AArch64 (AArch64 built, not run).
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
-* **Done (2026-12-27)**: `inav-real` builds INAV at the pin, runs it with AbstractX's scheduler and fails its tests when INAV's files change; no patch was needed. Dynamic notches run on Linux in C++. A saved setting survives a restart (tested).
-* **Not implemented yet**: the compass calibration check on Linux, timing on the A7Z, and the reading of every `SITL_BUILD`. The INAV functions named above (`delay`, `stopMotors`, `targetConfiguration`, `usleep`, `writeMotors`) are in INAV's source, not in this repo. The three times in the task table are proposals.
+* **Done (2026-12-30)**: `inav-real` builds INAV at the pin, runs it with AbstractX's scheduler, reads every `SITL_BUILD`, checks compass calibration on Linux, and ran disarmed on the A7Z (47 s loaded; 1/14 start anomaly still open). Dynamic notches run on Linux in C++. A saved setting survives a restart.
 
 ### `[SPEC-FLIGHT-16]` Betaflight Features Come In One at a Time
 * **Requirement**: INAV is the base. A Betaflight feature is added as a patch under [SPEC-FLIGHT-15], in this order:
@@ -253,7 +253,7 @@
   | Compass | field in the body axes; facing north, x is positive | 10 Hz | The driver reports a failed read, so INAV marks the compass unhealthy |
   | GPS | 1e-7 deg, cm, cm/s north/east/down, with the receiver's own accuracy, HDOP and fix type | 8 Hz | No new solution, so INAV's own 1 s timeout applies |
   | RC | us per channel, passed on unchanged; INAV's `rx_min_usec` and `rx_max_usec` judge them. A frame the FPGA marks as bad is not passed on | 50 Hz | No new frame, so INAV's own failsafe decides |
-  | Battery | the two analog signals of the Matek FCHUB-12S V2 (owner, 2026-12-27); INAV's own scales turn them into V and A | 20 Hz (proposal) | After 0.5 s INAV gets 0 and says "no battery"; the flight goes on |
+  | Battery | SpeedyBee BLS 60A current/voltage sense (40 mV/A, scale 400; replaces Matek FCHUB-12S V2 per `assembly/BOM.md`); INAV's own scales turn them into V and A | 20 Hz (proposal) | After 0.5 s INAV gets 0 and says "no battery"; the flight goes on |
   | Motors | INAV's `motor[]` as DShot throttle: 0 for stop, 48 to 2047 for running. Motor 1 rear right, 2 front right, 3 rear left, 4 front left; 1 and 4 turn clockwise seen from above | each control step | The FPGA stops the motors by itself after 20 ms ([SPEC-FLIGHT-13]) |
 
 * **Requirement (packet layouts)**: 64-byte TLPs of type `0x10` (stream), told apart by their tag. Offsets are bytes in the payload.
@@ -329,7 +329,7 @@
 * **Why**: owner's decision, 2026-12-26. A file write on Linux can take milliseconds; the IMU packets are 0.25 ms apart.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `default.xml`
-* **Not implemented yet**: all of it. AbstractX's trace file sink writes and flushes on the thread that runs the coroutines, so on Linux that is the flight thread. INAV's blackbox and settings files in the new program are not checked. The old `blackbox_logger.hpp` in `inav` has a writer thread and may be the starting point. The Pico part has not run on a board.
+* **State (2026-12-30)**: Linux off-thread trace writer (`AbstractX` `[SPEC-TRACE-11]`) and `inav-real` non-blocking blackbox/settings storage tests pass on PC (`blackbox_same`, `storage_stops`). The Pico part has not run on a board.
 
 ### `[SPEC-FLIGHT-22]` Better Than INAV, Betaflight and ArduPilot, Shown by Measuring
 * **Requirement**: the goal is a flight program better than INAV, Betaflight and ArduPilot. Where we stand, without flattery: [ASSESSMENT.md](ASSESSMENT.md), updated at each gate. "Better" may be written only next to a measurement of both sides, made the same way:

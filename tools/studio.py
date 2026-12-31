@@ -33,21 +33,39 @@ def python_for(modules):
 
 def command(a, find=python_for):
     """(command, environment)"""
-    plugins = [WORKSPACE / "inav-real/checkout/checkout_plugin.py", WORKSPACE / "inav-real/studio/live_plugin.py"]    # the last one is in front
     if a.esc_sim and a.esc_board: sys.exit("--esc-sim or --esc-board, not both")
     if (a.esc_sim or a.esc_board) and not a.esc: sys.exit("--esc <folder> is missing: the checkout of python-imgui-esc-configurator")
     if a.esc_board and a.board: sys.exit("--esc-board and --board exclude each other: the ESC link runs instead of the flight program")
+    if a.fpga_sim and a.fpga_board: sys.exit("--fpga-sim or --fpga-board, not both")
+
+    esc_only = bool(a.esc_sim or a.esc_board) and not a.board
+    plugins = [] if esc_only else [WORKSPACE / "inav-real/checkout/checkout_plugin.py", WORKSPACE / "inav-real/studio/live_plugin.py"]    # the last one is in front
     if a.esc:
         esc = pathlib.Path(a.esc) / "studio_plugin/esc_plugin.py"
         if not esc.exists(): sys.exit(f"{esc} is missing")
-        plugins.append(esc) if a.esc_sim or a.esc_board else plugins.insert(0, esc)
+        plugins.append(esc) if (a.esc_sim or a.esc_board) else plugins.insert(0, esc)
+    want_fpga = bool(a.fpga or a.fpga_sim or a.fpga_board)
+    if want_fpga:
+        fpga_plugin = WORKSPACE / "abstractx-fpga/src/axfpga/studio_plugin.py"
+        if not fpga_plugin.exists(): sys.exit(f"{fpga_plugin} is missing: run `repo sync`")
+        plugins.append(fpga_plugin)
+
     studio = WORKSPACE / "AbstractX/tools/visualizer/abstractx_studio.py"
     for f in (studio, *plugins):
         if not f.exists(): sys.exit(f"{f} is missing: run `repo sync`")
-    if not a.board and not (WORKSPACE / "inav-real/build/inav/bin/SITL.elf").exists(): sys.exit("the simulated flight is not built: run inav-real/build.sh")
-    env = os.environ | {"INAV_STUDIO": a.board or f"sim:{a.flight}", "ABSTRACTX_PATH": str(WORKSPACE / "AbstractX")}
-    if a.board: env["ABSTRACTX_BOARD_IP"] = a.board.split("@")[-1]
-    return find(NEEDS + (("serial",) if a.esc else ())) + [str(studio)] + [x for p in plugins for x in ("--plugin", str(p))], env
+    if not esc_only and not a.board and not (WORKSPACE / "inav-real/build/inav/bin/SITL.elf").exists():
+        sys.exit("the simulated flight is not built: run inav-real/build.sh")
+    env = os.environ | {"ABSTRACTX_PATH": str(WORKSPACE / "AbstractX")}
+    if not esc_only:
+        env["INAV_STUDIO"] = a.board or f"sim:{a.flight}"
+    if a.board:
+        env["ABSTRACTX_BOARD_IP"] = a.board.split("@")[-1]
+    if a.fpga_sim:
+        env["FPGA_STUDIO_TARGET"] = "sim"
+    elif a.fpga_board:
+        env["FPGA_STUDIO_TARGET"] = f"ssh {a.fpga_board}"
+    cmd = find(NEEDS + (("serial",) if a.esc else ())) + [str(studio), "--no-builtin-flight"] + [x for p in plugins for x in ("--plugin", str(p))]
+    return cmd, env
 
 
 def esc_server(a, folder):
@@ -72,10 +90,21 @@ def main():
     p.add_argument("--esc", default=os.environ.get("ESC_CONFIGURATOR"), metavar="FOLDER")
     p.add_argument("--esc-sim", action="store_true", help="the ESC tab on simulated ESCs")
     p.add_argument("--esc-board", metavar="USER@ADDRESS", help="the ESC tab on the ESCs behind the A7Z; never tried with a board")
+    p.add_argument("--fpga", action="store_true", help="add the abstractx-fpga lights/RC/registers Studio tab")
+    p.add_argument("--fpga-sim", action="store_true", help="add the FPGA tab connected to simulated spi_fabric RTL")
+    p.add_argument("--fpga-board", metavar="USER@ADDRESS", help="add the FPGA tab connected over SSH to USER@ADDRESS")
     p.add_argument("--print", action="store_true", help="show the command, do not start it")
     a = p.parse_args()
     line, env = command(a)
-    if a.print: return print("INAV_STUDIO=" + env["INAV_STUDIO"], *line)
+    if a.print:
+        parts = []
+        if "INAV_STUDIO" in env: parts.append("INAV_STUDIO=" + env["INAV_STUDIO"])
+        if "FPGA_STUDIO_TARGET" in env: parts.append(f"FPGA_STUDIO_TARGET='{env['FPGA_STUDIO_TARGET']}'")
+        if a.esc_sim or a.esc_board:
+            t_s = ESC_TIMEOUT_S["sim" if a.esc_sim else "board"]
+            server = WORKSPACE / "abstractx-fpga/tools/esc_server.py"
+            parts.append(f"[esc_server={server} {'--sim' if a.esc_sim else '-- ssh ' + a.esc_board} ESC_TIMEOUT_S={t_s}]")
+        return print(*parts, *line)
     if not (a.esc_sim or a.esc_board): os.execvpe(line[0], line, env)
     with tempfile.TemporaryDirectory(prefix="esc-") as folder:
         server, port = esc_server(a, folder)

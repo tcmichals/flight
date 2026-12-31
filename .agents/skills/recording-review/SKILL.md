@@ -16,11 +16,14 @@ INAV_TRACE=<file>.ctf sh inav-real/test/run_scenario.sh inav-real/build/inav/bin
 ```
 `<file>.ctf.names` holds the task names: keep it with the recording.
 
-## 2. Get the numbers from the script
+## 2. Get the numbers from the scripts
 ```bash
 python3 inav-real/tools/read_trace.py <file>.ctf AbstractX
+python3 inav-real/tools/find_problems.py <file>.ctf
+python3 inav-real/tools/link_report.py <file>.ctf
+python3 inav-real/tools/get_blackbox.py <file>.ctf /tmp
 ```
-All numbers come from the script or from the flight's own output. Do not estimate from the raw file.
+All numbers come from the scripts or from the flight's own output. Do not estimate from the raw file.
 
 ## 3. Ask before you judge
 Where was it recorded (PC simulator, A7Z with simulated sensors, A7Z with real ones), with which commit, for how long, under what load? A time from a PC says nothing about the A7Z.
@@ -38,9 +41,9 @@ The numbers in the last column are for orientation. Agreed limits will be in `do
 
 ## 5. What a recording can not show today
 Say this in every report:
-* **lost or old packets**: the counters are not in the recording ([SPEC-FLIGHT-25]). A flight with 400 of 111,000 IMU packets thrown away gave a report with nothing wrong in it (2026-12-27). For simulated flights the flight's own output has the count (`missing`).
-* anything on the E902 or the FPGA, and the time from the sensor to Linux;
-* what the aircraft did: attitude, sticks, motors. INAV's blackbox has that; it is not in the recording yet ([SPEC-FLIGHT-26]).
+* any packet loss or link fault not covered by the link counters (`link_report.py` / `find_problems.py`, `[SPEC-IR-39]`, `[SPEC-FLIGHT-25]`);
+* anything on the E902 or the FPGA beyond what E902/FPGA link counters report, and the time from the sensor to Linux;
+* verify whether blackbox extraction succeeded (`get_blackbox.py`, `[SPEC-FLIGHT-26]`) before judging attitude/sticks/motors.
 
 ## 6. Report
 1. One sentence: a problem, or none found **in what this recording shows**.

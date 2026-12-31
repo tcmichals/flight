@@ -9,7 +9,7 @@ import pathlib
 import subprocess
 import sys
 
-PROJECTS = ["inav", "AbstractX", "abstractx-fpga", "pio2", "cubie-a5e"]
+PROJECTS = ["inav", "inav-real", "AbstractX", "abstractx-fpga", "abstractx-pico2-offload", "pio2", "cubie-a5e"]
 SIBLINGS = "AbstractX|cubie|cubie-a5e|pio2|abstractx-fpga|quadcopter|inav|linux-cubie|buildroot"
 PATTERN = rf"\.\./(\.\./)*({SIBLINGS})\b|/home/tcmichals/|projects/({SIBLINGS})\b"
 # Logs record the past.

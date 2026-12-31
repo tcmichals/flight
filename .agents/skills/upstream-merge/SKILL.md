@@ -38,7 +38,7 @@ python3 inav-real/tools/upstream.py changes TAG --project betaflight       # the
 ## Moving to a new INAV version
 
 1. Run `changes`. Decide for each function: carry it over, or write down why not.
-2. Move the pin in `upstream.py`, `check_inav_unchanged.sh` and [SPEC-FLIGHT-15]. Apply the patches again.
+2. Move the pin in `flight/default.xml`, `upstream.py`, `check_inav_unchanged.sh` and [SPEC-FLIGHT-15]. Apply the patches again.
 3. Fly all scenarios. Compare each C++ part with the new original ([SPEC-FLIGHT-18]).
 4. Run `check` and `table`. Put the list of carried and refused changes in the commit message.
 

@@ -18,8 +18,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 BUILD = {"inav-real": "build"}
-BUILT_FROM = {"inav-real": ["AbstractX"]}      # a change there makes the results old too
-REPOS = ["flight", "inav", "inav-real", "AbstractX", "abstractx-fpga", "pio2", "cubie-a5e"]
+BUILT_FROM = {"inav-real": ["AbstractX", "abstractx-fpga"]}      # a change there makes the results old too
+REPOS = ["flight", "inav", "inav-real", "AbstractX", "abstractx-fpga", "abstractx-pico2-offload", "pio2", "cubie-a5e"]
 ROW = re.compile(r"^\| ([A-Z]\d+) \| (.+?) \| (.+?) \| (.+?) \|$")
 COMMENT = re.compile(r"//[^\n]*|/\*.*?\*/", re.S)
 # "password: `x`", "password = 'x'", "sshpass -p x", "psk="x"". Values that only stand for one are fine.
@@ -114,12 +114,16 @@ def judge(proof, workspace, tests):
         return ("ok", "") if (workspace / repo / path).is_file() else ("bad", f"no file {rest}")
     if kind == "person":
         return ("ok", "") if re.fullmatch(r"\S{10} \S.*", rest) and past_date(rest[:10]) else ("bad", "date (not in the future) and name needed")
-    if kind == "board" and (m := re.fullmatch(r"\d{4}-\d\d-\d\d ([\w-]+)@([0-9a-f]{7,40}) (\S+)", rest)):
-        repo, files = workspace / m[1], m[3].split(",")
-        then, now = code(repo, m[2], files), code(repo, "HEAD", files)
+    if kind == "board" and (m := re.fullmatch(r"(\d{4}-\d\d-\d\d) ([\w-]+)@([0-9a-f]{7,40}) (\S+)", rest)):
+        if not past_date(m[1]):
+            return "bad", "date in the future or invalid"
+        repo, files = workspace / m[2], m[4].split(",")
+        then, now = code(repo, m[3], files), code(repo, "HEAD", files)
         if then is None or now is None:
             return "bad", "commit or file not found"
-        return ("ok", "") if then == now else ("old", f"code changed since {m[2]}")
+        if git(repo, "diff", "HEAD", "--", *files).stdout.strip():
+            return "old", "uncommitted changes in measured files"
+        return ("ok", "") if then == now else ("old", f"code changed since {m[3]}")
     return "bad", f"unknown proof '{proof}'"
 
 

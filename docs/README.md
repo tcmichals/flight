@@ -8,13 +8,15 @@ Paths below are relative to the workspace root, and each project is at the commi
 
 | Document | What it is |
 | :--- | :--- |
+| [SYSTEM.md](SYSTEM.md) | **Top-down system map**: 3-layer Google `repo` flow, A7Z dataflow, Studio modes, SpecTrace gates |
 | [GUIDE.md](GUIDE.md) | Get the workspace, build, fly a simulated flight, see the state |
 | [FIRST_HOVER.md](FIRST_HOVER.md) | **The plan**: what the first hover is, goals with numbers, first day with the board, risks |
-| [../assembly/](../assembly/README.md) | **Building the quad**: parts list, wiring from battery to motors, carrier board |
+| [../assembly/README.md](../assembly/README.md) | **Building the quad**: [parts list](../assembly/BOM.md), [wiring](../assembly/WIRING.md), [carrier board](../assembly/CARRIER_BOARD.md) |
 | [FLIGHT_READY.md](FLIGHT_READY.md) | **What works, what is missing, may it fly**; judged by `tools/check_status.py` |
 | [ASSESSMENT.md](ASSESSMENT.md) | Ours against INAV, Betaflight and ArduPilot, without flattery |
 | [LESSONS.md](LESSONS.md) | How we got here, what not to repeat, triage of the old code |
 | [SPECIFICATION.md](SPECIFICATION.md) | This repo's requirements |
+| [../AGENTS.md](../AGENTS.md) ([`CLAUDE.md`](../CLAUDE.md)) | Agent and contributor rules for this repo |
 | [verification/evidence/ledger.jsonl](verification/evidence/ledger.jsonl) | What ran, on which commit, with what result |
 | [../engineering_log.md](../engineering_log.md) | Lessons that cross repos |
 | [../TODO.md](../TODO.md) | Open work on putting the repos together |

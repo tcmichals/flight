@@ -10,32 +10,38 @@
 
   <default remote="github" sync-j="6"/>
 
-  <!-- This repo. It follows main: it holds the pins, so it cannot pin itself. -->
+  <!-- Layer 2 — Integration manifest, build glue, cross-repo tests, and Studio launcher. -->
   <project name="flight" path="flight" remote="github-ssh" revision="main">
     <linkfile src="CMakeLists.txt" dest="CMakeLists.txt"/>
     <linkfile src="CMakePresets.json" dest="CMakePresets.json"/>
   </project>
 
-  <!-- Flight: the default checkout. This one holds the E902 program, the chip drivers and the stopped rewrite. -->
-  <project name="inav" path="inav" upstream="flight-abstractx-path"
-           revision="316da70cb618e5e95a2719486b8189d381e49c6b"/>
-  <!-- The program that will fly: main of the same repository, checked out as inav-real. -->
+  <!-- Layer 0 — Foundation: C++20 runtime, TLP wire contract, SpecTrace tools, and Studio + Plugin SDK.
+       No sync-s: it pulls MicroPython's submodules recursively (1.8 GB). CMakeLists.txt fetches what a build needs. -->
+  <project name="AbstractX" path="AbstractX" upstream="main"
+           revision="0823d0f8ca287a96975719a63ab1db654a61e985"/>
+
+  <!-- Layer 1 — Consumers: depend on AbstractX via ABSTRACTX_PATH (never copy its headers, tools, or Studio SDK). -->
+  <!-- The program that will fly: main of the inav repository, checked out as inav-real. -->
   <project name="inav" path="inav-real" upstream="main"
            revision="615afb731b00df49bc4235b2e8068a00d3f12675"/>
-  <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited.
-       They lie inside inav-real, the program that runs INAV. -->
+  <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited. -->
   <project name="iNavFlight/inav" path="inav-real/external/inav" remote="upstream" upstream="master" clone-depth="1"
            revision="940b9281bbefb06b85d442ac5b456c81ae8672c9"/>
   <project name="betaflight/betaflight" path="inav-real/external/betaflight" remote="upstream" upstream="refs/tags/2026.12.2" clone-depth="1"
            revision="f2dcc029b93038e3bb7db1f6add578cea8463cbb"/>
-  <!-- No sync-s: it pulls MicroPython's submodules recursively (1.8 GB). CMakeLists.txt fetches what a build needs. -->
-  <project name="AbstractX" path="AbstractX" upstream="main"
-           revision="7714afbe8d3657f4ed209f4d4a5567e16c1de80f"/>
-  <project name="abstractx-fpga" path="abstractx-fpga" upstream="rc-decoder"
-           revision="79ed6722d743aca2feebf28d2ff319acea8ed356"/>
-  <!-- AbstractX rtl/pio commit with isolation fixes -->
-  <project name="pio2" path="pio2" upstream="flight-integration"
-           revision="b22af6e54c63e1a086411a19d9df3c243d62e0f4"/>
+  <!-- Legacy stopped rewrite (flight-abstractx-path branch), kept for comparison only. -->
+  <project name="inav" path="inav" upstream="flight-abstractx-path"
+           revision="316da70cb618e5e95a2719486b8189d381e49c6b"/>
+  <!-- FPGA IP for small boards (Wishbone + AXI-Stream blocks, Dual-SPI host link, Studio plugin). -->
+  <project name="abstractx-fpga" path="abstractx-fpga" upstream="main"
+           revision="55721c05fce449d073b3e7cd67b5874795d9f34a"/>
+  <!-- RP2040/RP2350-ISA PIO block, program library, and Verilator single-step debugger. -->
+  <project name="pio2" path="pio2" upstream="main"
+           revision="d7b5f230726cff16b2a3e99276bfc7ae0e5d0657"/>
+  <!-- Pico 2 offload firmware ([SPEC-FLIGHT-12]). -->
+  <project name="abstractx-pico2-offload" path="abstractx-pico2-offload" upstream="main"
+           revision="7af6c4b802f624b87ef022fe68679f5eaa064865"/>
 
   <!-- Linux: only with repo init -g default,linux. cubie-a5e is the Buildroot out-of-tree (BR2_EXTERNAL). -->
   <project name="buildroot" path="buildroot" remote="buildroot-org" upstream="master"

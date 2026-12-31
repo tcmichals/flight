@@ -152,3 +152,13 @@
 * **Rule**: ask what is bought before a part is proposed. A constraint is written down together with what it costs in the design, so that the owner can weigh it.
 * **Current**: plan 3. `5b2e84b` is a middle state; do not read it as the plan.
 * **Not checked**: nothing of plan 3 is bought or measured. Its open points: `assembly/BOM.md`, "Measure first".
+
+## 2026-12-31: Cross-repo cleanup across AbstractX, abstractx-fpga, pio2, and flight
+
+* **Category**: `process-gap`
+* `flight/.agents/skills/`: removed broken symlinks `fpga-build` and `fpga-fit` (previously missed by `spectrace_matrix.py --check-skills`), added symlinks for `e902-build-layout`, `pico-build`, `profile-report`, and `studio-gui-test`, updated `recording-review` (now covers `find_problems.py`, `link_report.py`, `get_blackbox.py`) and `upstream-merge` (`default.xml`).
+* `flight/tools/studio.py`: passes `--no-builtin-flight` to AbstractX Studio, stops requiring/launching `SITL.elf` during `--esc-sim` / `--esc-board` without `--board`, fixes `--print` for ESC modes, and adds `--fpga` / `--fpga-sim` / `--fpga-board` to mount `abstractx-fpga/src/axfpga/studio_plugin.py`.
+* `flight/CMakeLists.txt` & `CMakePresets.json`: sets `UV_PYTHON=/usr/bin/python3` and `ABSTRACTX_PATH` in `add_fpga_test`, adds `--check-links` to `flight-spectrace`, adds `flight-spectrace-all` and `flight-check-status`, and raises `fpga` preset timeout from 300 s to 900 s to match `esc-studio-*`.
+* `flight/tools/check_isolation.py` & `check_status.py`: monitors `inav-real` and `abstractx-pico2-offload` in isolation checks, adds `abstractx-fpga` to `BUILT_FROM["inav-real"]` and `abstractx-pico2-offload` to secret scan, validates `board` proof dates, and checks working-tree diffs for measured files.
+* Reconciled stale docs in `flight/README.md`, `flight/docs/GUIDE.md`, `flight/docs/SPECIFICATION.md` (Tang Nano 20K, SpeedyBee BLS 60A, `inav-real` / `abstractx-pico2-offload`, 2026-12-30 A7Z disarmed run), `flight/assembly/CARRIER_BOARD.md` (KiCad 10.0.9 installed), and `flight/docs/README.md` (0 broken/lost links).
+* **Not checked**: full `inav-real` test suite re-run against updated `AbstractX`, physical A7Z/ESC hardware, bare-metal E906/E902/Pico cross-builds.

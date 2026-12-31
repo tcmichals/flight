@@ -29,7 +29,7 @@
       "configurePreset": "sitl",
       "output": { "outputOnFailure": true },
       "filter": { "include": { "label": "fpga" } },
-      "execution": { "timeout": 300, "jobs": 4, "noTestsAction": "error" }
+      "execution": { "timeout": 900, "jobs": 4, "noTestsAction": "error" }
     }
   ],
   "workflowPresets": [

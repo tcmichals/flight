@@ -17,7 +17,7 @@ Needs CMake, GCC, Python 3 and Ruby. About 10 minutes the first time, with 2 GB 
 ```bash
 cd inav-real
 ABSTRACTX_PATH=../AbstractX ./build.sh
-ctest --test-dir build -j3 --output-on-failure      # 88 tests, about 8 minutes
+ctest --test-dir build -j3 --output-on-failure      # 102 tests, about 8 minutes
 ```
 
 ## 3. Fly one simulated flight
@@ -39,5 +39,5 @@ python3 flight/tools/check_status.py .             # reads the checklist; add --
 ```
 
 ## 5. On the board
-Not possible with this program yet: it has never run on the A7Z. The order of the first day is in [FIRST_HOVER.md](FIRST_HOVER.md).
+First disarmed bench run with E902 + INAV + FPGA ran on the A7Z on 2026-12-30 (see `inav-real/engineering_log.md`; propped flight is still gated by [FLIGHT_READY.md](FLIGHT_READY.md)). The order of the first day is in [FIRST_HOVER.md](FIRST_HOVER.md).
 The E902's program is built as `inav-real/board/cubie_e902/CMakeLists.txt` says; the Linux image comes from `cubie-a5e` (group `linux`).
