@@ -11,8 +11,9 @@
 **Not built.** No ESC, motor, battery or receiver was connected to the A7Z or the FPGA until now. May it fly: [../docs/FLIGHT_READY.md](../docs/FLIGHT_READY.md).
 
 ## Order of work
-1. Order the frame (TBS Source One V6) with spare arms. When it is there, measure: ESC, motor holes, FCHUB and the free space ([BOM.md](BOM.md), "Measure first").
-2. Bench, **no props**, with wires as today: FCHUB alone, then 5 V, then the motor pins on a scope, then one ESC ([WIRING.md](WIRING.md), "First power-on").
-3. Schematic of the top board, checked against [WIRING.md](WIRING.md), then layout for the chosen frame, then order.
-4. ESC firmware (Bluejay), one ESC first.
-5. Assembly in the frame, all bench rows of the checklist again, then props.
+1. Order the frame (TBS Source One V6) with spare arms, the motors, the ESCs, the props and the USB-C power meter ([BOM.md](BOM.md)). When they are there, measure: ESC, motor holes, FCHUB and the free space ("Measure first").
+2. The A7Z's current at 5 V with the power meter. One of the old ESCs read in Studio, props off.
+3. Bench, **no props**, with wires as today: FCHUB alone, then 5 V, then the motor pins on a scope, then one ESC ([WIRING.md](WIRING.md), "First power-on").
+4. Schematic of the top board, checked against [WIRING.md](WIRING.md), then layout for the chosen frame, then order.
+5. ESC firmware (Bluejay), one ESC first.
+6. Assembly in the frame, all bench rows of the checklist again, then props.

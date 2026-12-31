@@ -122,3 +122,12 @@
 * **Which check should have caught it**: none existed for either.
 * **Fix**: removed from the branches, and from the whole history of `inav` (owner, 2026-12-27). Commit ids of `inav` changed; ids in this repository were moved to the new ones, but older versions of `default.xml` name commits that are gone. The password was public until then: the board needs a new one. `docs/FLIGHT_READY.md` lists what must be true with its proof, and `tools/check_status.py` decides ([SPEC-FLIGHT-23], [SPEC-FLIGHT-24]). Its first run found that the 4 kHz IMU measurement is older than the SPI driver in use.
 * **Also**: ctest forgets its last results when somebody only lists the tests; the script keeps its own copy with the source it belongs to.
+
+## 2026-12-31: The parts list said "have" for parts nobody had seen
+
+* **Category**: `process-gap`
+* **Seen**: `assembly/BOM.md` listed four Racerstar 2205S motors and four RS30A V2 ESCs as "Have", with cells, current and DShot600 taken from a shop's page. The owner has two motors, the motor is no longer made, and the ESCs are an older kind whose model and number nobody has read. The battery's "4 cells at most", the props' argument with "30 A" and the texts of the 3D drawing all rested on those rows.
+* **Which check should have caught it**: the list's own rule, "Have: named by the owner or seen on the bench". It had no place for how many were seen, by whom and when, so a model name from a shop passed as a part on the table.
+* **Fix**: the rows are corrected, new motors and ESCs are chosen with their reasons, and each "have" row says who said so and on which day.
+* **Also**: a four-in-one ESC board in place of the FCHUB was proposed and worked through before the owner said that the FCHUB is bought and must be used. Which parts are fixed has to stand in the list before another part is proposed in their place; the FCHUB's row says it now.
+* **Rule**: "Have" carries the number, who saw or named it, and the date. A value from a seller's page stays marked as such and never turns a part into "have".

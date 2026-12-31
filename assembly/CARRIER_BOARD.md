@@ -75,6 +75,7 @@ Measured from the middle of the frame's 30.5 mm pattern, seen from above: right 
 * The IMU goes near the middle of the quad, on the top board behind the dampers, away from the motor and battery wires.
 * A cable, not a stiff plug between the boards: a plug would pass the shaking around the dampers.
 * Size of the top board: 70 x 77.5 mm, for the chosen frame. Another frame, another size.
+* A four-in-one ESC board in the stack was looked at on 2026-12-31 and dropped: the owner's FCHUB must be used ([BOM.md](BOM.md), the ESC's row). The FCHUB's 55 mm do not fit between the frame's spacers (50.8 mm free), so it stays under the frame.
 * Motors, ESCs and the way the battery is wired: [WIRING.md](WIRING.md). Parts: [BOM.md](BOM.md).
 
 ## Connectors
@@ -88,13 +89,13 @@ Measured from the middle of the frame's 30.5 mm pattern, seen from above: right 
 | J6 | Receiver, 6 PWM channels | 5 V, GND, 6 signals |
 | J7 | NeoPixel bar, 3 pins | 5 V, GND, data |
 | J8 | ADS1015 board, its place on the PCB beside the IMU; left empty at first. **Its battery input needs a divider**: more than 3.3 V destroys it | 3.3 V, GND, SDA, SCL, battery voltage, current |
-| J9 | 5 V in | 5 V, GND |
+| J9 | 5 V in | 5 V, GND. The A7Z's 5 V (header 2 and 4) is a net of its own up to J9, joined there by a link or a 0 ohm part: if the A7Z measures near 4 A it gets a regulator of its own, and only the link changes |
 | J10 | A7Z console, 3 pins | GND, TX, RX |
 
 Proposed types, all with a lock or soldered, because this board shakes:
 | | Type | Why |
 | :--- | :--- | :--- |
-| J9, 5 V in | JST-XH, 2 pins, and two large solder pads beside it | 3 A a contact. **Not XT30**: that is a battery plug, and the battery on this input destroys everything |
+| J9, 5 V in | JST-XH, 2 pins, and two large solder pads beside it | 3 A a contact, and the budget is about 3.9 A ([WIRING.md](WIRING.md), "Power"): **in the aircraft the FCHUB's 5 V wires are soldered to the pads**; the plug is for the bench. **Not XT30**: that is a battery plug, and the battery on this input destroys everything |
 | J5, FCHUB | JST-SH, 8 pins, and solder pads | the FCHUB has the same plug |
 | J4 | JST-GH, 6 pins | it locks; common on flight controllers; about 1 A a contact |
 | J6, receiver | 2.54 mm pins, 3 x 6 | fits normal servo cables |
@@ -133,6 +134,6 @@ Drawn with KiCad.
 2. A7Z: position of the header and holes, from Radxa's drawing.
 3. Nano 20K: which header pin carries which FPGA pin, row distance, and whether its USB 5 V is joined to its 5 V pin (two supplies at once).
 4. IMU: the breakout soldered flat, or the chip itself. The breakout's size, pin order and axes; the same for the ADS1015 board.
-5. 5 V: the FCHUB gives 5 A. The A7Z's peak was not measured.
+5. 5 V: the FCHUB gives 5 A. The A7Z's peak was not measured; the owner's estimate is 3 A (2026-12-31), and with the other users about 3.9 A ([WIRING.md](WIRING.md), "Power"). Measure it with the USB-C power meter before the board is drawn: near 4 A the A7Z needs a regulator of its own.
 6. Receiver: six PWM wires, or a serial receiver (one wire, and it says when the transmitter is lost). Serial needs a new FPGA block.
 7. Order: motors only after rows M12 and M13 on the bench.

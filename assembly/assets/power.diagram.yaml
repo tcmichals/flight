@@ -1,8 +1,8 @@
 title: "Power: battery, FCHUB-12S V2, ESCs and 5 V"
-desc: The 4-cell battery goes through an XT60 plug, and on the bench through a current limiter, to the FCHUB-12S V2. A large capacitor sits on its battery pads. Battery voltage goes from the corners of the FCHUB to four 30 A ESCs, and from each ESC to its motor. The FCHUB's 5 V converter feeds the top board, and from there the Cubie A7Z, the Tang Nano 20K, the GPS, the receiver and the LEDs. The IMU gets 3.3 V from the A7Z.
+desc: The battery, 3 cells at first and 4 later, goes through an XT60 plug, and on the bench through a current limiter, to the FCHUB-12S V2. A large capacitor sits on its battery pads. Battery voltage goes from the corners of the FCHUB to four 35 A ESCs, and from each ESC to its motor. The FCHUB's 5 V converter feeds the top board, and from there the Cubie A7Z, the Tang Nano 20K, the GPS, the receiver and the LEDs. The IMU gets 3.3 V from the A7Z.
 grid: {col: 205, row: 92, gap_x: 78, gap_y: 44}
 nodes:
-  - {id: bat, label: "Battery", text: ["4S LiPo, 16.8 V full", "XT60 plug"], at: [0, 0.95], kind: warn}
+  - {id: bat, label: "Battery", text: ["3S first, 4S later", "XT60 plug"], at: [0, 0.95], kind: warn}
   - {id: lim, label: "Current limiter", text: ["on the bench only,", "for each first power-on"], at: [1, 0.95], kind: muted}
   - {id: hub, label: "FCHUB-12S V2", text: ["bottom board", "5 V, 5 A converter"], at: [2, 0.95], kind: hw}
   - {id: cap, label: "Capacitor", text: ["on the battery pads,", "low ESR, 35 V"], at: [2, 0], kind: muted}
@@ -29,4 +29,4 @@ edges:
   - {from: top, to: nano, route: vhv}
   - {from: top, to: load}
 notes: ["Red: battery voltage, thick wire. It never touches the top board.",
-        "5 V goes from the FCHUB's 5V and G pads to J9 with two thick wires (AWG 20). It also feeds the Nano 20K."]
+        "5 V goes from the FCHUB's 5V and G pads to J9's solder pads with two thick wires (AWG 20). It also feeds the Nano 20K."]

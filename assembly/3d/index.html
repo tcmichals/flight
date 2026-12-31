@@ -116,12 +116,12 @@ const I={
  c1:['C1, capacitor','Holds up the 5 V when the motors pull. The plan is 470 µF; the real one may be larger than drawn.','To buy, value after a measurement'],
  d1:['D1, TVS diode','Catches voltage peaks on the 5 V input.','To buy'],
  r10:['Four 10k resistors','One from each motor signal to 3.3 V.','To buy'],
- bat:['Battery, 4S LiPo','4 cells at most: that is the limit of the ESCs and motors. Use a current limiter for the first power-on.','To decide. Its place is open: on top, or under the cover.'],
+ bat:['Battery','Two 3-cell batteries are there; their cells have to be checked first. 4 cells later, and no more: that is the motor’s limit. Use a current limiter for the first power-on.','3 cells: you have two. 4 cells: to decide. Its place is open: on top, or under the cover.'],
  top:['Top plate','Carries the battery and protects the A7Z.','Part of the frame'],
  xt:['XT60, battery plug','The only place where the battery is connected.','To buy'],
  conn:n=>[n,'On our PCB. Type and pins are in CARRIER_BOARD.md.','Not drawn yet'],
- esc:n=>['ESC of motor '+n,'Racerstar RS30A V2, 30 A, 2 to 4 cells. Bluejay firmware goes in through the motor signal wire.','You have it. Never connected.'],
- motor:(n,p,t)=>['Motor '+n+', '+p,'Racerstar 2205S. Turns '+t+', seen from above. To turn the other way, exchange two of its three wires.','You have it. Never connected.'],
+ esc:n=>['ESC of motor '+n,'BLHeli_S with the chip EFM8BB21, 35 A, 2 to 6 cells, 13 × 28.5 mm. It lies on the inner part of the arm, 40 to 68 mm from the middle: further out the arm is narrower than the ESC. Bluejay firmware goes in through the motor signal wire.','To buy, four and two spare. Your old ESCs are for the bench.'],
+ motor:(n,p,t)=>['Motor '+n+', '+p,'EMAX ECO II 2207 2400KV, 3 to 4 cells. Turns '+t+', seen from above. To turn the other way, exchange two of its three wires. On 4 cells it can take about 43 A, more than the ESC’s 35 A: first flights on 3 cells.','To buy, four and one spare. The two Racerstar 2205S you have are for the bench.'],
  prop:n=>['Prop of motor '+n,'5 inch, 3 blades, 4.0 pitch, proposed: HQProp 5x4x3 V1S. Stays off until the checklist allows it.','To buy']};
 
 const F=group('frame',34,0), P=group('fchub',34,-42), C=group('cover',34,-70), B=group('pcb',26,46), M=group('modules',26,86), T=group('top',34,120), R=group('props',34,45);
@@ -134,12 +134,13 @@ function carbon(list,y,h){ const inside=(q,o)=>{let c=false;for(let i=0,j=o.leng
 const sheet=(g,l,y,h,c)=>{const [e]=carbon(l,y,h); return add(g,e,mat(c,.15,.45),0,y,0,I.frame)};
 sheet(F,FRAME.bottom,-2,2,'#2a2d31'); sheet(F,FRAME.arms,0,6,'#34383d'); sheet(F,FRAME.cross,0,6,'#24272a'); sheet(F,FRAME.middle,6,2,'#2a2d31');
 const LONGER=10, TOP=30+LONGER;                 // as sold: 30 mm at the front, 22 mm at the rear, both end at the same height
+const ESC=.45;                                  // middle of the ESC at 54 mm from the frame's middle: the arm is 13 mm wide or more only from 40 to 68 mm
 const A=91.92, Z=77.13, corner={1:[A,Z,'rear right','clockwise'],2:[A,-Z,'front right','counter-clockwise'],3:[-A,Z,'rear left','counter-clockwise'],4:[-A,-Z,'front left','clockwise']};
 for(const n in corner){ const [x,z,place,turn]=corner[n], sx=Math.sign(x), sz=Math.sign(z), a=Math.atan2(-z,x);
   cyl(F,13.9,4,'#8d949b',x,8,z,I.motor(n,place,turn),.25,.4); cyl(F,13.9,11,n==1||n==4?'#c4502e':'#b9bec4',x,16,z,I.motor(n,place,turn),.25,.35);
   for(let i=0;i<12;i++){const q=i*Math.PI/6; box(F,2,3,2,'#b87333',x+11.5*Math.cos(q),10.3,z+11.5*Math.sin(q),I.motor(n,place,turn),.3,.4)}
   cyl(F,2.5,12,'#d7dbdf',x,26,z,I.motor(n,place,turn),.3,.4);
-  const e=box(F,28,5,13,'#17324f',x*.6,9,z*.6,I.esc(n)); e.rotation.y=a; const e2=box(F,9,1.4,8,'#222',x*.6,12,z*.6,I.esc(n)); e2.rotation.y=a;
+  const e=box(F,28.5,5,13,'#17324f',x*ESC,9,z*ESC,I.esc(n)); e.rotation.y=a; const e2=box(F,9,1.4,8,'#222',x*ESC,12,z*ESC,I.esc(n)); e2.rotation.y=a;
   cyl(F,3.2,34,'#d8dce0',x,-17,z,I.leg); cyl(F,4.6,4,'#222',x,-32,z,I.leg);
   const cw=turn=='clockwise'?1:-1, pg=new THREE.Group(); pg.position.set(x,28,z); pg.rotation.y=.5*sx*sz; R.add(pg);
   for(const s of [0,1,2].map(i=>i*Math.PI*2/3)){ const b=new THREE.Shape(); b.moveTo(3,-3); b.quadraticCurveTo(22,-9*cw-1,46,-5*cw); b.quadraticCurveTo(62,-2*cw,63.5,0); b.quadraticCurveTo(50,4*cw+1,20,4*cw+1); b.lineTo(3,3);
@@ -215,11 +216,11 @@ function batteryWires(){ for(let i=wires.length;i--;) if(wires[i].bat){scene.rem
     wires[wires.length-1].bat=1 } }
 for(const s of [-1,1]) W('power',I.cap,['fchub',s*6,-15,27],['fchub',s*9,-20,34],[],s<0?'#e02418':'#15171a',.6);
 const src={1:'S3',2:'S4',3:'S1',4:'S2'}, pin={1:42,2:41,3:56,4:54};
-for(const n in corner){ const [x,z,place]=corner[n], sx=Math.sign(x), sz=Math.sign(z), [px,pz]=Pad[src[n]], ln=Math.hypot(x,z), ux1=x/ln, uz1=z/ln, ex=x*.6, ez=z*.6;
+for(const n in corner){ const [x,z,place]=corner[n], sx=Math.sign(x), sz=Math.sign(z), [px,pz]=Pad[src[n]], ln=Math.hypot(x,z), ux1=x/ln, uz1=z/ln, ex=x*ESC, ez=z*ESC;
   const inner=(o)=>['frame',ex-ux1*14-o*uz1,9,ez-uz1*14+o*ux1], outer=(o)=>['frame',ex+ux1*14-o*uz1,9,ez+uz1*14+o*ux1];
-  const pi=['Power for ESC '+n,'AWG 16, from the '+place+' corner of the power board. Red is +, black is −. Up to 30 A.',never];
+  const pi=['Power for ESC '+n,'AWG 16, from the '+place+' corner of the power board. Red is +, black is −. Up to 35 A.',never];
   const at=d=>['fchub',px+d-sx*2,-14.4,pz+sz*4];
-  const out=(o)=>[[sx*(33+o),.05,sz*12],[sx*(40+o),.75,sz*19]];
+  const out=(o)=>[[sx*(28+o),.05,sz*13],[sx*(30+o),.75,sz*20]];
   W('power',pi,at(4*sx),inner(4),out(3),'#e02418',1.3); W('power',pi,at(-4*sx),inner(-4),out(-2),'#15171a',1.3);
   W('motor',['Motor '+n+' signal, last part','From pad '+src[n]+' of the power board to the ESC of motor '+n+' ('+place+'). Twist it with its ground wire.',never],at(0),inner(0),out(.5),0,.6);
   for(const o of [-4,0,4]) W('phase',['ESC '+n+' to motor '+n,'Three wires, any order. Exchange two of them to turn the other way.',never],outer(o),['frame',x-ux1*13-o*uz1*.8,8,z-uz1*13+o*ux1*.8],[],['#f2f2f2','#c9ced3','#9aa1a8'][(o+4)/4],1);
@@ -257,7 +258,7 @@ function legs(l){ for(const o of legParts){ const foot=o.geometry.parameters.hei
 
 /* ---- labels ---- */
 const tags=[['bat',0,TOP+32,-5,'Battery'],['top',0,TOP+35,60,'GPS'],['frame',0,8,-38,'Receiver'],['frame',0,22,-80,'Camera'],['modules',-14,42,0,'A7Z'],['nano',-20,36,48,'FPGA (Nano 20K)'],['pcb',-33,24,-16,'Our PCB'],['pcb',0,27,-3,'IMU'],['fchub',25,-14,0,'Power board (Matek)'],
- ['frame',A,20,Z,'Motor 1'],['frame',A,20,-Z,'Motor 2'],['frame',-A,20,Z,'Motor 3'],['frame',-A,20,-Z,'Motor 4'],['frame',55,12,-46.3,'ESC'],['frame',0,0,-86,'Front']].map(([g,x,y,z,t])=>{const s=document.createElement('span');s.textContent=t;$('labels').append(s);return{g,p:V(x,y,z),s,far:t.startsWith('Motor')}}); let tick=0;
+ ['frame',A,20,Z,'Motor 1'],['frame',A,20,-Z,'Motor 2'],['frame',-A,20,Z,'Motor 3'],['frame',-A,20,-Z,'Motor 4'],['frame',A*ESC,12,-Z*ESC,'ESC'],['frame',0,0,-86,'Front']].map(([g,x,y,z,t])=>{const s=document.createElement('span');s.textContent=t;$('labels').append(s);return{g,p:V(x,y,z),s,far:t.startsWith('Motor')}}); let tick=0;
 const at=(g,x,y,z,t)=>[g,z,y,-x,t];               // board coordinates, see turned()
 const boardTags={
  'PCB, top side':[at('pcb',2.5,26,-4,'IMU'),at('pcb',2.5,26.5,20,'ADC (ADS1015), later'),at('pcb',-9.5,33,-20,'J1: A7Z plugs in here'),at('pcb',-17.4,29,7,'J4: GPS, compass'),at('pcb',-17.4,29,-6,'J7: NeoPixel bar'),at('pcb',-17.4,26,.3,'U2'),at('pcb',-17.4,29,-29,'J9: 5 V in'),at('pcb',-26.5,30,-22.5,'C1'),at('pcb',-17.4,27,-20.6,'D1'),at('pcb',-52.5,33,0,'J2: FPGA plugs in here'),at('pcb',-17.6,32,30.5,'J10: console'),at('pcb',19.4,29,-24,'J5: motor signals'),at('pcb',12.6,25,-22,'4 × 10k'),at('pcb',16,27,3,'U1'),at('pcb',19.6,29,25.8,'J6: receiver')],
