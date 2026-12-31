@@ -265,7 +265,8 @@
   | 3 | Compass (HMC5883L) | big-endian int16: 0/2/4 field x/y/z in sensor counts |
   | 6 | RC | little-endian uint16: 0 to 11, six channels in us |
   | 8 (proposal) | Battery, as the converter measures it | little-endian uint16, mV at the converter's inputs: 0 voltage signal (1/21 of the battery), 2 current signal (7.5 mV per ampere) |
-  | 7 | Motors, Linux to E902 | little-endian uint16: 0 to 7, DShot throttle of motors 1 to 4. 8: bit 0 set while INAV is armed. Tag 9, from the E902, no payload: it holds the motors stopped; INAV disarms. The time stamp is the one of the IMU sample behind it, in the E902's clock ([SPEC-IR-34] in `inav-real`) |
+  | 7 | Motors, Linux to E902 | little-endian uint16: 0 to 7, DShot throttle of motors 1 to 4. 8: bit 0 set while INAV is armed. 12: INAV's number of the command (uint32, from 1, one more for each; 0: not numbered), so that the E902 counts a missing one. Tag 9, from the E902, no payload: it holds the motors stopped; INAV disarms. The time stamp is the one of the IMU sample behind it, in the E902's clock ([SPEC-IR-34] in `inav-real`) |
+  | 10 (proposal) | Counts, E902 to Linux, three pages once a second | little-endian uint32: 0 the page's name (`CNT1` packets sent to Linux by kind: IMU, GPS, compass, RC, battery, tag 9; `CNT2` motor commands: taken, last number, missing numbers, numbers begun again, other packets, refused, worst time; `CNT3` the link to the FPGA: sent, not sent, queue full, SPI errors, refused by the FPGA, received, wrong checksums, no status, rounds without all answers), then the counts since the E902's start. INAV compares them with its own count ([SPEC-IR-39] in `inav-real`) |
 
   * **No barometer** (owner, 2026-12-26): the aircraft has none and `baro_hardware` is `NONE`. INAV takes height from GPS and the accelerometer.
     * Without GPS there is no height: no altitude hold, position hold or return home.
@@ -377,8 +378,8 @@
 * **Why**: owner, 2026-12-27: this is the most important part, and better than INAV's and Betaflight's configurators, which show values and leave the judgement to the user.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Done**: the first five steps, against the simulator on the PC only (`inav-real` [SPEC-IR-19]).
-* **Not implemented yet**: the board with simulated and with real sensors, fault injection, the settings check, limits for the times, loss counts for compass, GPS, RC and motors, one script for each system.
+* **Done**: the first five steps, against the simulator on the PC only (`inav-real` [SPEC-IR-19]). Since 2026-12-31, also simulator only: packets counted at both ends of every link, a step for each link and for the times measured today (rows L2 to L6), and a flight that loses and damages packets on purpose on every link, with a step that compares the counts with what was put in (L7) (`inav-real` [SPEC-IR-39]). Each step also runs alone (`run_checkout.py --step`).
+* **Not implemented yet**: the board with simulated and with real sensors, the faults lost RC, GPS, compass, IMU and held-up Linux as checkout steps (they are simulated flights today), the settings check, limits for the times (a proposal is shown, the owner decides), the legs nothing measures yet (IMU chip to E902, E902 to INAV, INAV to E902, E902 to FPGA), the IMU chip's own loss count in the stream (L1), packet counts in the FPGA itself (it reports errors only), a script of its own for IMU, compass, GPS, RC, motors and logging.
 
 ### `[SPEC-FLIGHT-26]` One Recording, Also as an INAV Blackbox File
 * **Requirement**: a flight or checkout is saved as one recording: INAV's blackbox data and AbstractX's times and packet counts, on the same clock.

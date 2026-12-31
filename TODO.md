@@ -70,10 +70,12 @@ Measured values: `inav-real/engineering_log.md`.
 - [x] `inav-real` is `main` of the `inav` repository and in `default.xml` (owner, 2026-12-27).
 - [ ] Owner: new password on the test board; the old one is in the public history of `inav`.
 - [ ] Guided checkout in AbstractX Studio ([SPEC-FLIGHT-25]), in this order:
-  - [ ] The flight program puts its packet counters into the profiler stream (it already sends every task's time and IMU to motor command; the counters are printed by the simulator only); the E902 passes on its own and the FPGA link's (`fpga_link.hpp` counts already: not sent, bad checksum, FPGA errors).
-  - [ ] One Python script for each system, run against the simulator as a test.
-  - [ ] The Studio plugin that shows them. `inav/tools/studio_plugin` has a 3D view, gimbals and sensor pages to reuse; it judges nothing.
-  - [ ] The same on the A7Z with simulated sensors, then with real ones.
+  - [x] (2026-12-31, simulator only) Packet counts of both ends of every link in the profiler stream: the E902 passes on its own and the FPGA link's, INAV compares and numbers its motor commands (`inav-real` [SPEC-IR-39]). `tools/link_report.py` reads a recording.
+  - [x] (2026-12-31, simulator only) Checkout steps for rows L2 to L7, with a flight that loses and damages packets on purpose on every link; shown by the Studio plugin, and drawn in its test.
+  - [ ] Still missing for the links: the IMU chip's own loss count from the E902's driver in the stream (L1); packet counts in the FPGA itself (it reports errors only; `abstractx-fpga`, owner to decide); the legs nothing measures (IMU chip to E902, E902 to INAV, INAV to E902, E902 to FPGA).
+  - [ ] Owner: limits for the leg times (L6), before the measurement on the board. Proposed: IMU sample to motor command at the E902 worst below 500 us, INAV alone worst below 250 us.
+  - [ ] A step of its own for IMU, compass, GPS, RC, motors and logging; the faults lost RC, GPS, compass, IMU and held-up Linux as steps (flights today); the settings check.
+  - [ ] The same on the A7Z with simulated sensors, then with real ones. The new E902 program with the counts was built (123,946 of 131,072 bytes) and never run on the board.
 - [ ] One recording with INAV's blackbox bytes in it, and the script that takes the blackbox file out ([SPEC-FLIGHT-26]). Goes with moving the blackbox off the flight thread.
 - [ ] Measure row B1 again: the E902's SPI driver changed on 2026-12-25.
 - [ ] Second look at every row of gates 0 and 1 in `docs/FLIGHT_READY.md`.
