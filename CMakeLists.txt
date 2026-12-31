@@ -44,6 +44,15 @@ foreach(line IN LISTS FPGA_COCOTB)
     add_fpga_test(fpga-${name} "python3 -B tools/run_cocotb.py --only '${name}'")
 endforeach()
 
+# @impl [SPEC-FLIGHT-28] docs/SPECIFICATION.md: the ESC configurator's Studio tab against abstractx-fpga's simulated ESCs.
+# The configurator is not in the manifest: name its checkout with -DESC_CONFIGURATOR=<folder>; without it both tests are skipped.
+set(ESC_CONFIGURATOR "$ENV{ESC_CONFIGURATOR}" CACHE PATH "Checkout of python-imgui-esc-configurator (branch with studio_plugin/)")
+foreach(part worker screen)
+    add_fpga_test(esc-studio-${part}
+        "'${Python3_EXECUTABLE}' -B '${CMAKE_CURRENT_SOURCE_DIR}/flight/tools/test_esc_studio.py' '${ESC_CONFIGURATOR}' ${part}")
+    set_tests_properties(esc-studio-${part} PROPERTIES SKIP_RETURN_CODE 4 TIMEOUT 900 RUN_SERIAL TRUE)
+endforeach()
+
 # @impl [SPEC-FLIGHT-06] docs/SPECIFICATION.md: AbstractX's tools, run from its checkout with --root, not copied.
 set(FLIGHT_SPECTRACE "${Python3_EXECUTABLE}" -B "${ABSTRACTX_PATH}/tools/spectrace_matrix.py"
     --root "${CMAKE_CURRENT_SOURCE_DIR}/flight")

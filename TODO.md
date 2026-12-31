@@ -30,8 +30,10 @@ Measured values: `inav-real/engineering_log.md`.
 - [ ] The same with the real A7Z: `tools/studio.py --board root@<address>`.
 - [ ] Camera (one Radxa 13M 214, forward) in the Linux image that runs INAV; then measure control step times and temperature with it streaming.
 - [ ] Video started and stopped by an INAV switch: `vision-stream-board` is on the board and stays its own process, away from the flight core.
-- [ ] Frame (owner is choosing), parts and wiring: `assembly/`. The FCHUB-12S V2 is the bottom board if it fits.
-- [ ] ESC firmware Bluejay (owner, 2026-12-30), flashed by Studio through A7Z and FPGA ([SPEC-FLIGHT-28]). Serial on the motor pin and the server for the configurator are there, in simulation. Next: new FPGA design on the Nano, one ESC on the bench, read before writing; then the Studio plugin.
+- [ ] Frame chosen (TBS Source One V6), ESC board in the stack and a separate 5 V regulator: `assembly/`. The FCHUB-12S V2 is not on the aircraft.
+- [ ] Owner's order of work (2026-12-31): our PCB first (KiCad 10.0.9 is installed since that day), then frame and the rest.
+- [ ] A check that an IMU board is real: identity register, self-test, noise at rest, sample rate. Not written.
+- [ ] ESC firmware Bluejay (owner, 2026-12-30), flashed by Studio through A7Z and FPGA ([SPEC-FLIGHT-28]). In simulation since 2026-12-31: `tools/studio.py --esc <folder> --esc-sim` opens the configurator's tab on model ESCs; read, one setting, a small flash and the refusals are tested (`tools/test_esc_studio.py`). The first real ESCs are the owner's old ones (BLHeli bootloader, they worked with the Python client; kind not known); the aircraft's will be the four chips of the one ESC board (SpeedyBee BLS 60A, 8-bit BLHeli_S; its maker names Bluejay). The tab reads and shows any ESC that answers, writes only chips it knows, and shows a 32-bit ESC as "not supported yet". Next: new FPGA design on the Nano, one old ESC on the bench, read only (`--esc-board`, never tried); correct the models from what it says; a licence for the ESC repository and its branch `studio-plugin` pushed (owner); a real Bluejay image only after that.
 - [ ] E902: switch on two-way DShot and hand the motor speeds to INAV for its RPM filter. After the first motor tests.
 - [ ] Carrier board with the Tang Nano 20K (owner, 2026-12-30; not the Primer 25K): net list from `abstractx-fpga/hw/tang_nano20k/SPECIFICATION.md` [SPEC-TN20K-04] and AbstractX's `CUBIE_A7Z_E902_WIRING.md`, then schematic, then layout.
 
@@ -57,7 +59,8 @@ Measured values: `inav-real/engineering_log.md`.
 - [ ] Record the real GPS standing still for 30 minutes and in a walk, and run it through `gps_check.hpp`: how often is a good position called false?
 - [ ] Dead roll or pitch gyro in flight: motors stay on, as in INAV (owner, 2026-12-27). Measure on the board how often a good chip repeats a value, then look again ([SPEC-IR-24]).
 - [ ] INAV's decoder can not read about 2 frames in a log of 45 s, also in INAV's own file on Linux: find out why.
-- [ ] After the first hover (owner, 2026-12-27, changed the same day): battery voltage. INAV's side is done ([SPEC-IR-31]). Missing: an analog-to-digital converter for the Matek FCHUB-12S V2 (proposed: ADS1115 on I2C, supplied with 3.3 V; the Tang Nano 20K has none), who reads it (E902 or Linux), and the packet.
+- [ ] After the first hover (owner, 2026-12-27, changed the same day): battery voltage. INAV's side is done ([SPEC-IR-31]). Missing: an analog-to-digital converter for the ESC board's current output (scale 400, 40 mV/A) and for a voltage divider on our PCB (proposed: ADS1115 on I2C, supplied with 3.3 V; the Tang Nano 20K has none), who reads it (E902 or Linux), and the packet.
+- [ ] The battery scales and texts are still the FCHUB's: `inav-real/src/inav_glue.c` sets voltage scale 2100 and current scale 75 (current becomes 400, voltage depends on the divider); `inav-real/docs/SPECIFICATION.md` (battery hardware) and the battery row of the packet table in `docs/SPECIFICATION.md` name the FCHUB.
 - [ ] Once the battery is measured: may the aircraft arm when it is low? INAV allows it. Without a converter it arms (first flight).
 - [ ] After the first hover: telemetry to the transmitter.
 - [x] The owner accepted the rest of `inav-real/docs/LINUX_DIFFERENCES.md` (2026-12-27).

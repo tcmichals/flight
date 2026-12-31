@@ -403,12 +403,26 @@
 * **Not implemented yet**: lost compass, GPS, RC and motor packets and faults INAV reported (not in the recording); Studio.
 
 ### `[SPEC-FLIGHT-28]` ESC Settings and Firmware in Studio
-* **Requirement**: the ESC configurator (`python-imgui-esc-configurator`) becomes a Studio plugin: its worker code stays, its screens are drawn inside Studio. It stays in its own repository.
-* **Requirement**: only while disarmed and with the props off; the flight program refuses to arm while it runs.
+* **Requirement**: the ESC configurator (`python-imgui-esc-configurator`) is a Studio plugin: its worker code stays, its screens are drawn inside Studio. It stays in its own repository
+  (`studio_plugin/esc_plugin.py` there); `tools/studio.py --esc <folder>` loads it.
+* **Requirement**: only while disarmed and with the props off; the flight program refuses to arm while it runs. The tab has no control that makes a motor turn.
+* **Requirement**: nothing is assumed about the ESCs. The first real ones are the owner's old ESCs (BLHeli bootloader, they worked with the Python client, kind not known);
+  the aircraft's are the four chips of its one ESC board (`assembly/`). Before anything is written or flashed the tab shows
+  what each ESC itself reports: kind of bootloader, chip signature, layout name, firmware name and version. A copy of everything read is kept on disk. A wire nobody answers on,
+  and an ESC the link can not speak to (SimonK), are shown as that with the reason, never as an empty screen.
+* **Requirement**: an ESC whose chip is not in the table is read and shown, and not written. A firmware image is refused, in words, when its layout or chip differs from what the
+  ESC reported, when it does not say what it is for, or when it reaches the bootloader. Before a flash the pages it erases are copied to disk; after it everything is read back.
+* **Requirement**: a 32-bit ESC (BLHeli_32, AM32) is shown with what it answered and the words "not supported yet"; its settings are not read and nothing is written to it.
+  That is what works today, not a rule for which ESC is bought (owner, 2026-12-31: "do not restrict the esc choices based on fpga, we can always change it").
+* **Requirement (desk)**: `tools/studio.py --esc <folder> --esc-sim` shows all of this with nothing connected, against the simulated FPGA and model ESCs of `abstractx-fpga` ([SPEC-FAB-20] there).
+  `tools/test_esc_studio.py` drives the plugin's worker and its screen in Studio against them.
 * **Why**: owner, 2026-12-27. It uses the same GUI library as Studio (imgui-bundle) and separates worker and screens already.
 * **Verified by**: `spec-change-review`
-* **Implementation Target**: `docs/FLIGHT_READY.md`
-* **Not implemented yet**: the Studio plugin. The ESC repository has a first `studio_plugin/esc_plugin.py`, not tried with our boards. **There since 2026-12-30, in simulation only**: serial on the motor wire and a server that ESC configurators connect to (`abstractx-fpga` [SPEC-FAB-19], [SPEC-FAB-20]). It runs with the E902's link program instead of the flight program, so INAV needs no passthrough and can not arm meanwhile. Missing: a real ESC, the A7Z in between, the screens in Studio. The ESC repository names no licence; the owner has to add one.
+* **Implementation Target**: `tools/studio.py`, `tools/test_esc_studio.py`, `docs/FLIGHT_READY.md`
+* **Status**: in simulation only, since 2026-12-31: read, change a setting, flash and the refusals pass through the real FPGA design in Verilator to model ESCs. The models'
+  answers follow INAV's source; no ESC was read to make them. It runs with the E902's link program instead of the flight program, so INAV needs no passthrough and can not arm
+  meanwhile. **Never tried**: a real ESC, the A7Z in between (`tools/studio.py --esc-board`), a complete Bluejay image (the test flashes 624 bytes; a whole image takes minutes in
+  simulation). The plugin's branch in the ESC repository is not pushed, and that repository names no licence; both are the owner's to decide.
 
 ### `[SPEC-FLIGHT-29]` One Folder for Building the Aircraft
 * **Requirement**: `assembly/` holds the parts list, the wiring from the battery to the motors, and the plan of our own board. One list of parts, no copy elsewhere.
@@ -420,6 +434,8 @@
 
 ### `[SPEC-FLIGHT-30]` One Command Starts Studio
 * **Requirement**: `tools/studio.py` starts AbstractX Studio with this project's screens: the live view (`inav-real` [SPEC-IR-38]), the checkout and, if its folder is given, the ESC configurator. Without an address it shows a simulated flight, with one the board. It starts and changes nothing on the board.
+* **Requirement**: one command also on a PC whose Python has no GUI library: `tools/studio.py` then starts Studio through `uv`, which fetches imgui-bundle, and says so.
+  Without `uv` it names what is missing (owner, 2026-12-31).
 * **Why**: owner, 2026-12-30: Studio first.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `tools/studio.py`

@@ -132,6 +132,18 @@
 * **Also**: a four-in-one ESC board in place of the FCHUB was proposed and worked through before the owner said that the FCHUB is bought and must be used. Which parts are fixed has to stand in the list before another part is proposed in their place; the FCHUB's row says it now.
 * **Rule**: "Have" carries the number, who saw or named it, and the date. A value from a seller's page stays marked as such and never turns a part into "have".
 
+## 2026-12-31: The ESC tab in Studio, and a configurator that had never met an ESC's memory
+
+* **Category**: `process-gap`, `product-bug`
+* **Seen (process)**: [SPEC-FLIGHT-28] said the ESC repository "has a first `studio_plugin/esc_plugin.py`". No branch of it had one; the line was written from a plan. `tools/studio.py --esc` looked for the file and would have ended with "is missing".
+* **Seen (product, in the ESC configurator)**: its worker, run for the first time against something that keeps memory like an ESC (`abstractx-fpga`'s simulated FPGA with model ESCs), did not follow INAV's 4-way interface: the page of an erase went into the address with parameter 1, which INAV takes as page 1; the 4-way interface was entered with mode 0, which is INAV's serial pass-through; the signature was read high byte first; a flash went to motor 0 whichever ESC was chosen; "write all" wrote every ESC's settings to the ESC read last; a settings write erased the 512-byte page and wrote back only the bytes it had read; with INAV's 8 motors, ESC 5 to 8 were ESC 1 to 4 again. Its one recorded hardware session (`diagnostics/` there) shows no answered 4-way request, so none of this had been seen.
+* **Which check should have caught it**: its unit tests used a stand-in that answered every command with "ok" and an empty identity, so a wrong erase could not show. Yesterday's end-to-end run here used the 4-way client with calls written for the test, not the worker.
+* **Fix**: the worker follows INAV now; before a write or a flash it shows what the ESC reports, keeps a copy on disk, and refuses in words what does not fit (`esc_safety.py` there). `tools/test_esc_studio.py` runs the plugin's worker and its screen in Studio against the model ESCs and compares the models' memory at the end.
+* **Shown to fail**: the old erase put back in the worker: the flash step and the model's memory fail ("differs from the image at 0x1A60"). The layout comparison switched off: "an image for another layout is refused" fails and the copy made before the next flash is not the ESC's own any more. The silent wire's row left empty on the screen: the screen test fails. Each fault was taken out again.
+* **Seen (tool)**: `tools/studio.py` started Studio with the Python it ran in; on this PC that Python has no GUI library, so "one command" opened nothing. It starts Studio through `uv` then ([SPEC-FLIGHT-30]).
+* **Rule**: a status line names a file only if the file was looked at that day. "End to end" means the program a person starts, not one of its parts with calls made up for the test.
+* **Not checked**: a real ESC; the A7Z in between (`--esc-board` is written and never ran); a whole Bluejay image; the screen was drawn in a virtual display and read by the test, nobody looked at it.
+
 ## 2026-12-31: The plan for ESCs and power changed three times in one day
 
 * **Category**: `process-gap`
