@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 728.4" width="1680" height="728.4" role="img" aria-labelledby="t d">
-<title id="t">Power: battery, FCHUB-12S V2, ESCs and 5 V</title>
-<desc id="d">The battery, 3 cells at first and 4 later, goes through an XT60 plug, and on the bench through a current limiter, to the FCHUB-12S V2. A large capacitor sits on its battery pads. Battery voltage goes from the corners of the FCHUB to four 35 A ESCs, and from each ESC to its motor. The FCHUB's 5 V converter feeds the top board, and from there the Cubie A7Z, the Tang Nano 20K, the GPS, the receiver and the LEDs. The IMU gets 3.3 V from the A7Z.</desc>
+<title id="t">Power: battery, ESC board, motors and 5 V</title>
+<desc id="d">The battery, the owner's 3-cell ones first, goes through an XT60 plug, and on the bench through a current limiter, to the ESC board in the frame's stack. A large capacitor sits on its battery pads. The ESC board feeds the four motors, three wires each. Two thin wires take battery voltage from the same pads to a separate 5 V regulator. The regulator's 5 V feeds the top board at J9, and from there the Cubie A7Z, the Tang Nano 20K, the GPS, the receiver and the LEDs. The IMU gets 3.3 V from the A7Z. Battery voltage never reaches the top board.</desc>
 <defs>
 <marker id="a42d8f5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#42d8f5"/></marker>
 <marker id="a42d8f5s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#42d8f5"/></marker>
@@ -20,7 +20,7 @@
 <marker id="af87171s" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10 0 L0 5 L10 10 Z" fill="#f87171"/></marker>
 </defs>
 <rect width="100%" height="100%" rx="18" fill="#0f1a30"/>
-<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">Power: battery, FCHUB-12S V2, ESCs and 5 V</text>
+<text x="30" y="52" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="22" font-weight="800" fill="#f2f6ff" text-anchor="start">Power: battery, ESC board, motors and 5 V</text>
 <path d="M235 269.2 L313 269.2" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
 <path d="M518 269.2 L596 269.2" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
 <path d="M698.5 223.2 L698.5 186" fill="none" stroke="#f87171" stroke-width="2"/>
@@ -28,9 +28,10 @@
 <path d="M698.5 315.2 L698.5 361 L415.5 361 L415.5 406.8" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
 <path d="M698.5 315.2 L698.5 406.8" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
 <path d="M698.5 315.2 L698.5 361 L981.5 361 L981.5 406.8" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
+<path d="M801 269.2 L879 269.2" fill="none" stroke="#f87171" stroke-width="2" marker-end="url(#af87171)"/>
+<path d="M1084 269.2 L1162 269.2" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
 <path d="M1264.5 315.2 L1264.5 406.8" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
 <path d="M1264.5 498.8 L1264.5 556.4" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
-<path d="M801 269.2 L1162 269.2" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
 <path d="M1264.5 315.2 L1264.5 361 L1547.5 361 L1547.5 406.8" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
 <path d="M1367 269.2 L1445 269.2" fill="none" stroke="#9fb3d9" stroke-width="2" marker-end="url(#a9fb3d9)"/>
 <rect x="30" y="223.2" width="205" height="92" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
@@ -42,24 +43,28 @@
 <text x="415.5" y="277.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">on the bench only,</text>
 <text x="415.5" y="294.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">for each first power-on</text>
 <rect x="596" y="223.2" width="205" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
-<text x="698.5" y="256.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">FCHUB-12S V2</text>
-<text x="698.5" y="277.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">bottom board</text>
-<text x="698.5" y="294.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">5 V, 5 A converter</text>
+<text x="698.5" y="256.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ESC board</text>
+<text x="698.5" y="277.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">in the stack, 4 x 60 A</text>
+<text x="698.5" y="294.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">SpeedyBee BLS 60A</text>
 <rect x="596" y="94" width="205" height="92" rx="12" fill="#151f33" stroke="#64748b" stroke-width="2"/>
 <text x="698.5" y="127.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Capacitor</text>
 <text x="698.5" y="148.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">on the battery pads,</text>
-<text x="698.5" y="165.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">low ESR, 35 V</text>
+<text x="698.5" y="165.5" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">1000 uF, 35 V</text>
+<rect x="879" y="223.2" width="205" height="92" rx="12" fill="#2a2416" stroke="#f5b942" stroke-width="2"/>
+<text x="981.5" y="256.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">5 V regulator</text>
+<text x="981.5" y="277.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">6 to 38 V in, about 5 A</text>
+<text x="981.5" y="294.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">Pololu D24V50F5</text>
 <rect x="30" y="406.8" width="205" height="92" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
-<text x="132.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ESC 1 + motor 1</text>
+<text x="132.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motor 1</text>
 <text x="132.5" y="469.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">rear right</text>
 <rect x="313" y="406.8" width="205" height="92" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
-<text x="415.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ESC 2 + motor 2</text>
+<text x="415.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motor 2</text>
 <text x="415.5" y="469.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">front right</text>
 <rect x="596" y="406.8" width="205" height="92" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
-<text x="698.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ESC 3 + motor 3</text>
+<text x="698.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motor 3</text>
 <text x="698.5" y="469.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">rear left</text>
 <rect x="879" y="406.8" width="205" height="92" rx="12" fill="#2d1720" stroke="#f87171" stroke-width="2"/>
-<text x="981.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">ESC 4 + motor 4</text>
+<text x="981.5" y="448.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Motor 4</text>
 <text x="981.5" y="469.8" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">front left</text>
 <rect x="1162" y="223.2" width="205" height="92" rx="12" fill="#1d1a3f" stroke="#b79cff" stroke-width="2"/>
 <text x="1264.5" y="256.7" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Top board, J9</text>
@@ -79,8 +84,8 @@
 <rect x="1445" y="223.2" width="205" height="92" rx="12" fill="#16263b" stroke="#7dd3fc" stroke-width="2"/>
 <text x="1547.5" y="265.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#f2f6ff" text-anchor="middle">Other 5 V users</text>
 <text x="1547.5" y="286.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="middle">GPS, receiver, LEDs</text>
-<rect x="965.1" y="245.2" width="32.9" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
-<text x="981.5" y="260.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">5 V</text>
-<text x="30" y="684.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">Red: battery voltage, thick wire. It never touches the top board.</text>
-<text x="30" y="704.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">5 V goes from the FCHUB's 5V and G pads to J9's solder pads with two thick wires (AWG 20). It also feeds the Nano 20K.</text>
+<rect x="1106.6" y="245.2" width="32.9" height="21" rx="5" fill="#0f1a30" fill-opacity="0.92"/>
+<text x="1123" y="260.2" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#aebcda" text-anchor="middle">5 V</text>
+<text x="30" y="684.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">Red: battery voltage. It ends at the regulator and never touches the top board.</text>
+<text x="30" y="704.4" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#aebcda" text-anchor="start">5 V goes from the regulator to J9's solder pads with two wires (AWG 20). It also feeds the Nano 20K.</text>
 </svg>

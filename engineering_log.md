@@ -131,3 +131,12 @@
 * **Fix**: the rows are corrected, new motors and ESCs are chosen with their reasons, and each "have" row says who said so and on which day.
 * **Also**: a four-in-one ESC board in place of the FCHUB was proposed and worked through before the owner said that the FCHUB is bought and must be used. Which parts are fixed has to stand in the list before another part is proposed in their place; the FCHUB's row says it now.
 * **Rule**: "Have" carries the number, who saw or named it, and the date. A value from a seller's page stays marked as such and never turns a part into "have".
+
+## 2026-12-31: The plan for ESCs and power changed three times in one day
+
+* **Category**: `process-gap`
+* **Seen**: three plans on 2026-12-31, each written into `assembly/`. (1) `62e3f7d`: a four-in-one ESC board in the stack, proposed. (2) `5b2e84b`: four single 35 A ESCs on the arms and the Matek FCHUB-12S V2 under the frame, after the owner said the FCHUB was bought and had to be used. (3) This entry's commit: one ESC board in the stack (SpeedyBee BLS 60A 30x30) and a separate 5 V regulator (Pololu D24V50F5), after the owner asked whether another power board would help and allowed it, and said that FPGA and software must not limit the choice of ESC.
+* **Why it turned**: plan 1 was proposed before anybody asked what was already bought. Plan 2 kept the bought board and paid for it in the design: the board under the frame, legs, a cover, crossed motor signals, ESCs of 35 A under a motor of 43 A.
+* **Rule**: ask what is bought before a part is proposed. A constraint is written down together with what it costs in the design, so that the owner can weigh it.
+* **Current**: plan 3. `5b2e84b` is a middle state; do not read it as the plan.
+* **Not checked**: nothing of plan 3 is bought or measured. Its open points: `assembly/BOM.md`, "Measure first".
