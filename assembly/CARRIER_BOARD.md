@@ -44,7 +44,7 @@ From top to bottom:
 | Rear | J4 (GPS, compass), J7 (NeoPixel bar), J9 (5 V), J10 (console) |
 
 ### Camera
-* One, facing forward (owner). Radxa 13M 214, 32 x 32 mm, straight to the A7Z's socket J7 on its lower side with the 150 mm cable; nothing of it goes through our PCB.
+* One, facing forward, for capturing video only, not for flying by it (owner, 2026-12-30). Radxa 13M 214, 32 x 32 mm, straight to the A7Z's socket J7 on its lower side with the 150 mm cable; nothing of it goes through our PCB.
 * The frame's camera plates leave about 20 mm between them, so it gets a printed mount on the two front spacers.
 * **Not done**: the camera in the Linux image that runs INAV, and its load and heat next to the control loop.
 

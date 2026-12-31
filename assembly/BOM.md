@@ -24,7 +24,7 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 1 | Heat sink for the A7Z | Decide | 57 °C at the most with all cores busy, on the bench, for 47 s (2026-12-30) |
 | 1 | Sipeed Tang Nano 20K | Have | 54.04 x 22.55 mm; design in its flash |
 | 1 | IMU ICM-42688-P | Have, as a breakout | ran on 2026-12-30. On the PCB itself, no cable (owner) |
-| 1 | Camera Radxa 13M 214 (Sony IMX214) and its 150 mm cable | Have (owner's `cubie` project) | one, facing forward (owner). 32 x 32 mm, screw holes 28 x 28 mm, M2. 66 degrees across, autofocus: narrow for flying by video. Ran on an A7Z v2 with the owner's other Linux image, not together with INAV |
+| 1 | Camera Radxa 13M 214 (Sony IMX214) and its 150 mm cable | Have (owner's `cubie` project) | one, facing forward (owner). 32 x 32 mm, screw holes 28 x 28 mm, M2. For capturing video only, not for flying by it (owner), so 66 degrees across is enough. Ran on an A7Z v2 with the owner's other Linux image, not together with INAV |
 | 1 | Camera mount, TPU, printed | To design | on the two front spacers; the frame's own camera plates leave only about 20 mm |
 | 1 | GPS (u-blox 8) with compass | Have | ran on 2026-12-30 |
 | 1 | ADS1015 breakout | Have, not connected (owner) | battery voltage and current, later. Its place on the PCB is beside the IMU |
