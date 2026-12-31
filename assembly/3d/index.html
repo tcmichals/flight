@@ -81,6 +81,9 @@ function plate(g,w,d,h,c,y,info,r=6,holes=[]){ const s=new THREE.Shape(),a=w/2,b
   const e=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:false}); e.rotateX(-Math.PI/2); return add(g,e,mat(c,.15,.45),0,y,0,info) }
 
 const ring=(g,x,y,z,q,info)=>{const o=new THREE.Mesh(new THREE.RingGeometry(q,q+1.1,28),mat('#d9b45a',.3,.4)); o.material=o.material.clone(); o.material.side=THREE.DoubleSide; o.rotation.x=-Math.PI/2; o.position.set(x,y,z); o.userData.info=info; g.add(o); pick.push(o)};
+// tie strap: a flat band around things, seen from the side (z, y)
+const strap=(g,x,z0,z1,y0,y1)=>{ const band=(d,q)=>{const a=z0+d,b=z1-d,c=y0+d,e=y1-d;return [[a+q,c],[b-q,c],[b,c+q],[b,e-q],[b-q,e],[a+q,e],[a,e-q],[a,c+q]].map(([z,y])=>new THREE.Vector2(-z,y))};
+  const o=new THREE.Shape(band(0,2.2)); o.holes.push(new THREE.Path(band(1,1.8))); const e=new THREE.ExtrudeGeometry(o,{depth:2.5,bevelEnabled:false}); e.rotateY(Math.PI/2); return add(g,e,mat('#f7f7f2',0,.5),x-1.25,0,0,I.tie) };
 const I={
  frame:['Frame: TBS Source One V6','5 inch, 240 mm from motor to motor across. Drawn from the maker’s own file, so plates, arms and holes are exact. Its two camera plates are left out: only about 20 mm between them, and the camera is 32 mm wide.','Chosen, not bought yet'],
  spacer:['Frame spacer, M3','As sold 30 mm at the front and 22 mm at the rear. That leaves 22 mm above the middle plate. Our boards need about 27 mm with the heat sink, and the camera 35 mm at the front, so all eight are drawn 10 mm longer.','To buy: eight 10 mm extensions'],
@@ -103,7 +106,10 @@ const I={
  imu:['IMU ICM-42688-P','Gyro and accelerometer, 4,000 samples a second. Fixed on our PCB, no wires, in the middle of the quad. The PCB’s rubber dampers keep the shaking away.','You have it. Ran on the bench.'],
  gps:['GPS and compass','u-blox 8. High up and away from the power wires, because current disturbs the compass.','You have it. Ran on the bench.'],
  rx:['Receiver','Six PWM wires work with today’s FPGA design. A serial receiver needs a new FPGA block.','To decide'],
- led:['NeoPixel bar, 8 LEDs (WS2812)','At the rear edge, facing back. Data: FPGA pin 80 → U2 → J7. At full white it takes up to about 0.5 A from 5 V.','To decide. Never tried.'],
+ led:['NeoPixel bar, 8 LEDs (WS2812)','At the rear edge, facing back, held by two tie straps. Data: FPGA pin 80 → U2 → J7. At full white it takes up to about 0.5 A from 5 V.','To decide. Never tried.'],
+ nstrap:['Tie strap over the Nano 20K','The Nano has no screw holes. The strap goes through a slot in our PCB, over the Nano and around the rear edge, so that the Nano does not shake out of its sockets. Soldering its pins instead is lower and stronger, but then it does not come off.','To buy'],
+ tie:['Tie strap, 2.5 mm wide','One at each rear spacer, around the bar and the spacer. It runs between two LEDs and covers only their edges. Pull it firm, not hard: the bar must not bend. Cut the end short, the props are near.','To buy'],
+ pad:['Foam pad, about 2 mm','Double-sided foam tape between bar and spacer. It keeps the bar from sliding down, and its solder joints off the metal spacer.','To buy'],
  adc:['ADC board, ADS1015','Will measure battery voltage and current. On I2C with the compass, 3.3 V from the A7Z. The battery voltage needs a divider first: more than 3.3 V destroys it. Its size is a guess, measure yours.','You have it. Not connected yet, as you decided.'],
  u1:['U1, 74LVC245','Brings the six receiver signals down to 3.3 V, because the FPGA takes no more.','To buy'],
  u2:['U2, 74AHCT1G125','Lifts the LED data from 3.3 V to 5 V.','To buy'],
@@ -160,6 +166,7 @@ const holes=[...[[15.25,-15.25],[15.25,15.25],[-15.25,-15.25],[-15.25,15.25]].ma
 { const o=new THREE.Shape(); [[-35,22],[35,22],[35,-21],[28,-25],[28,-51],[25,-55.5],[-25,-55.5],[-28,-51],[-28,-25],[-35,-21]].forEach(([x,y],i)=>i?o.lineTo(x,y):o.moveTo(x,y));
   for(const x of [-14.6,14.6]){ const c=new THREE.Path(); c.absarc(x,-27.89,4,0,Math.PI*2,true); o.holes.push(c) }
   for(const [x,z,q] of holes){ const c=new THREE.Path(); c.absarc(x,-z,q,0,Math.PI*2,true); o.holes.push(c); for(const y of [22.95,24.65]) ring(B,x,y,z,q,I.hole) }
+  { const c=new THREE.Path(); c.moveTo(-1.8,-29.6); c.lineTo(-1.8,-31.2); c.lineTo(1.8,-31.2); c.lineTo(1.8,-29.6); c.closePath(); o.holes.push(c) }
   const e=new THREE.ExtrudeGeometry(o,{depth:1.6,bevelEnabled:false}); e.rotateX(-Math.PI/2); add(B,e,mat('#1c6b52',.15,.45),0,23,0,I.pcb) }
 fixLater.forEach(f=>f());
 for(const x of [-10,10]) fix.push(cyl(B,2.2,7,'#d9d9d2',x,19.5,43.5,I.damper,0,.9),cyl(B,1.9,1.3,'#c9ced3',x,25.3,43.5,I.screw,.3,.4));
@@ -179,6 +186,7 @@ for(const z of [-22,-9,22]) box(m,6,3.2,z>0?7:9,'#c9ced3',12.5,36.2,z,I.a7z,.3,.
 box(m,4,1.2,12,'#efe9da',13,32.6,7.4,I.csi);
 for(let i=0;i<20;i++) for(const d of [0,2.54]) box(m,.7,1.6,.7,'#d9b45a',-13.3+d,35.4,-24.1+i*2.54,I.a7z,.3,.4);
 const N=group('nano',26,72), n2=turned(N); box(n2,22.55,1.5,54,'#1f6fd0',-43.5,33.9,0,I.nano); box(n2,12,1.5,14,'#15171a',-43.5,35.4,0,I.nano); box(n2,9,3.2,7,'#c9ced3',-43.5,36.2,24,I.nano,.3,.4); box(n2,8,1.6,10,'#c9ced3',-43.5,35.4,-20,I.nano,.3,.4); text(n2,'FPGA',11,4.5,-43.5,36.2,0,false).rotation.z=-Math.PI/2;
+{ const t=strap(N,0,29.9,56.8,21.9,37.3); t.userData.info=I.nstrap; fix.push(t); fix.push(box(N,4.6,4.4,3.4,'#f7f7f2',0,28.6,58.2,I.nstrap)) }
 // one camera, looking forward, in a printed mount on the two front spacers
 const CAM=[0,20,-72]; { const g=new THREE.Group(); g.position.set(...CAM); g.rotation.x=.26; F.add(g);
   box(g,32,32,1.6,'#17653f',0,0,0,I.cam); box(g,8.5,8.5,6.4,'#15171a',0,0,-4,I.cam); const l=cyl(g,3.1,1.4,'#6fb8e8',0,0,-7.6,I.cam,.4,.15); l.rotation.x=Math.PI/2; box(g,12,3,1.6,'#efe9da',0,-13,-1.5,I.cam);
@@ -190,11 +198,13 @@ sheet(T,FRAME.top,TOP,2,'#2a2d31').userData.info=I.top;
 box(T,36,30,76,'#f28c1c',0,TOP+17,-5,I.bat,0,.5); box(T,36.6,30.6,22,'#1d1f23',0,TOP+17,-5,I.bat,0,.6); const tl=text(T,'4S LiPo',30,9,0,TOP+32.5,-5,false);
 box(T,25,8,25,'#e9ecef',0,TOP+30,60,I.gps); box(T,18,1,18,'#cdbb8f',0,TOP+34.4,60,I.gps); cyl(T,2.5,25,'#2a2d31',0,TOP+14,60,I.gps);
 box(F,16,7,22,'#3b3f45',0,3.6,-40,I.rx);
-box(T,51,10,1.6,'#20242a',0,TOP-7,86,I.led); for(let i=0;i<8;i++){ box(T,5,5,1.6,'#f4f4f0',-22.4+i*6.4,TOP-7,87.4,I.led); const c=['#ff3b30','#30d158','#3a8bff'][i%3]; box(T,3,3,.6,c,-22.4+i*6.4,TOP-7,88.3,I.led).material=new THREE.MeshBasicMaterial({color:lin(c)}) } for(const x of [-11,11]) box(T,5,5,4,'#e36b3a',x,TOP-7,83.5,I.led);
+box(T,51,10,1.6,'#20242a',0,TOP-7,86,I.led); for(let i=0;i<8;i++){ box(T,5,5,1.6,'#f4f4f0',-22.4+i*6.4,TOP-7,87.4,I.led); const c=['#ff3b30','#30d158','#3a8bff'][i%3]; box(T,3,3,.6,c,-22.4+i*6.4,TOP-7,88.3,I.led).material=new THREE.MeshBasicMaterial({color:lin(c)}) } for(const x of [-11,11]){ const sx=Math.sign(x); box(T,7,10,1.9,'#8f98a0',x,TOP-7,84.25,I.pad);
+  strap(T,sx*12.4,77.2,89.4,TOP-13.1,TOP-.9);
+  box(T,4.4,3.6,4.6,'#f7f7f2',sx*12.4,TOP-14.2,80,I.tie); box(T,2.5,5,1,'#f7f7f2',sx*12.4,TOP-18,80,I.tie) }
 
 /* ---- wires: ends sit in a group; the way between is x, share of the height, z ---- */
 const L={power:['Battery power','#e02418'],five:['5 V','#ff9d2e'],motor:['Motor signals','#fff04a'],phase:['ESC to motor','#f2f2f2'],sensor:['IMU, GPS, compass','#5fd0ff'],io:['Receiver, LEDs','#d88cff'],camera:['Camera cable','#ffe2b0']};
-const boardOf={'PCB, top side':'pcb','PCB, holes':'pcb','A7Z':'modules','FPGA':'nano','Power board':'fchub'}, mountOf={'Boards, from the side':[0,14,0],'Boards, from the rear':[0,14,0],'Camera':[0,21,-66],'NeoPixel bar':[0,TOP-12,82]};
+const boardOf={'PCB, top side':'pcb','PCB, holes':'pcb','A7Z':'modules','FPGA':'nano','Power board':'fchub'}, mountOf={'Boards, from the side':[0,14,0],'Boards, from the rear':[0,14,0],'Camera':[0,21,-66],'NeoPixel bar, from outside':[0,TOP-12,82],'NeoPixel bar, from inside':[0,TOP-9,82]};
 const wires=[], W=(layer,info,a,b,via,color,r=.7)=>wires.push({layer,info,a,b,via,color:color||L[layer][1],r});
 const never='Never connected';
 const bi=['Battery to the power board','AWG 12, as short as possible. Red is +, black is −. The first time through a current limiter.',never];
@@ -236,7 +246,7 @@ function build(){
   xt.position.set(low?0:-29,low?TOP+14:TOP+4,low?47:55);
   const drop=low?48:0; for(const k in groups) groups[k].position.y+=drop+42*pull*(low?1.6:1); legs(low);
   for(const o of [...fix,...M.children.filter(o=>o.userData.screw)]) o.visible=!(board in boardViews);
-  for(const g of [F,P,C,T,batGroup,B,M,N]) g.visible=!close; if(close) for(const g of board?(board in mountOf?[F,P,C,B,M,N,T,...(board==='NeoPixel bar'?[batGroup]:[])]:[groups[boardOf[board]]]):[B,M,N]) g.visible=true; R.visible=!close&&props; if(board in mountOf){for(const k in groups) groups[k].position.y=groups[k].userData.y; batGroup.position.y=34} else if(close){M.position.y+=30;N.position.y+=16}
+  for(const g of [F,P,C,T,batGroup,B,M,N]) g.visible=!close; if(close) for(const g of board?(board in mountOf?board.endsWith('inside')?[F,T]:[F,P,C,B,M,N,T]:[groups[boardOf[board]]]):[B,M,N]) g.visible=true; R.visible=!close&&props; if(board in mountOf){for(const k in groups) groups[k].position.y=groups[k].userData.y; batGroup.position.y=34} else if(close){M.position.y+=30;N.position.y+=16}
   scene.updateMatrixWorld(true);
   for(const w of wires){ const a=end(w.a), b=end(w.b), pts=[a,...w.via.map(([x,t,z])=>V(x,t<0&&w.a[0]===w.b[0]?a.y-3:a.y>b.y===(w.a[0]!='fchub')?b.y+(a.y-b.y)*(t):a.y+(b.y-a.y)*t,z)),b];
     const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'centripetal'),Math.max(8,pts.length*9),w.r,7);
@@ -251,14 +261,15 @@ const tags=[['bat',0,TOP+32,-5,'Battery'],['top',0,TOP+35,60,'GPS'],['frame',0,8
 const at=(g,x,y,z,t)=>[g,z,y,-x,t];               // board coordinates, see turned()
 const boardTags={
  'PCB, top side':[at('pcb',2.5,26,-4,'IMU'),at('pcb',2.5,26.5,20,'ADC (ADS1015), later'),at('pcb',-9.5,33,-20,'J1: A7Z plugs in here'),at('pcb',-17.4,29,7,'J4: GPS, compass'),at('pcb',-17.4,29,-6,'J7: NeoPixel bar'),at('pcb',-17.4,26,.3,'U2'),at('pcb',-17.4,29,-29,'J9: 5 V in'),at('pcb',-26.5,30,-22.5,'C1'),at('pcb',-17.4,27,-20.6,'D1'),at('pcb',-52.5,33,0,'J2: FPGA plugs in here'),at('pcb',-17.6,32,30.5,'J10: console'),at('pcb',19.4,29,-24,'J5: motor signals'),at('pcb',12.6,25,-22,'4 × 10k'),at('pcb',16,27,3,'U1'),at('pcb',19.6,29,25.8,'J6: receiver')],
- 'PCB, holes':[at('pcb',15.25,23,-15.25,'M3, 3.2 mm'),at('pcb',15.25,23,15.25,'4 × M3, 30.5 × 30.5 mm: to the frame'),at('pcb',-15.25,23,-15.25,'M3'),at('pcb',-15.25,23,15.25,'M3'),at('pcb',14,23,-29,'M2.5, 2.7 mm'),at('pcb',14,23,29,'4 × M2.5, 58 × 23 mm: A7Z'),at('pcb',-9,23,-29,'M2.5'),at('pcb',-9,23,29,'M2.5'),at('pcb',-43.5,23,-10,'M2, 2.2 mm'),at('pcb',-43.5,23,10,'2 × M2, 20 mm: to the frame'),at('pcb',-31.5,23,14.6,'8 mm: frame spacer goes through'),at('pcb',-31.5,23,-14.6,'8 mm')],
+ 'PCB, holes':[at('pcb',15.25,23,-15.25,'M3, 3.2 mm'),at('pcb',15.25,23,15.25,'4 × M3, 30.5 × 30.5 mm: to the frame'),at('pcb',-15.25,23,-15.25,'M3'),at('pcb',-15.25,23,15.25,'M3'),at('pcb',14,23,-29,'M2.5, 2.7 mm'),at('pcb',14,23,29,'4 × M2.5, 58 × 23 mm: A7Z'),at('pcb',-9,23,-29,'M2.5'),at('pcb',-9,23,29,'M2.5'),at('pcb',-43.5,23,-10,'M2, 2.2 mm'),at('pcb',-43.5,23,10,'2 × M2, 20 mm: to the frame'),at('pcb',-31.5,23,14.6,'8 mm: frame spacer goes through'),at('pcb',-31.5,23,-14.6,'8 mm'),at('pcb',-30.4,23,0,'Slot for the Nano’s strap')],
  'A7Z':[['modules',29,35,-14,'4 × M2.5 holes, 58 × 23 mm'],at('modules',1,42,-2,'Processor under the heat sink'),at('modules',-12,36,-12,'40 pins, to our PCB'),at('modules',13,33,7.4,'Camera socket, lower side'),at('modules',12.5,37,-15,'2 × USB-C'),at('modules',12.5,37,22,'Micro HDMI')],
  'FPGA':[at('nano',-43.5,36.2,0,'FPGA chip'),at('nano',-43.5,38,24,'USB-C'),at('nano',-43.5,36,-20,'HDMI')],
  'Power board':[['fchub',0,-16.8,-24.5,'8-pin plug, to J5'],['fchub',15.25,-13.9,-15.25,'4 × M3 holes, 30.5 × 30.5 mm'],['fchub',0,-14.5,25,'Battery: + and − as printed on the board'],['fchub',18,-14.4,22,'S3: ESC 1'],['fchub',-18,-14.4,22,'S1: ESC 3'],['fchub',18,-14.4,-22,'S4: ESC 2'],['fchub',-18,-14.4,-22,'S2: ESC 4'],['fchub',-6,-17.8,4,'5 V converter'],['fchub',0,-15.4,15,'Current sensor']],
- 'Boards, from the side':[['modules',32,41,0,'Heat sink'],['modules',32,34,8,'A7Z'],['pcb',25,30,12,'J1, socket'],['pcb',35,24,-14,'Our PCB'],['nano',27,34,46,'FPGA (Nano 20K)'],['pcb',10,19,43.5,'Rear damper'],['pcb',29,29,-14,'Standoff M2.5'],['pcb',15,19,15.2,'Rubber damper'],['frame',14.6,36,-27.9,'Spacer, 10 mm longer'],['top',18,TOP+1,-20,'Top plate'],['frame',24,7,10,'Middle plate'],['frame',24,-1,-14,'Bottom plate'],['frame',15,-7,-15.2,'M3 screw through the frame'],['fchub',25,-13,0,'Power board'],['fchub',10,-20,34,'Capacitor'],['cover',27,-26,-20,'Cover']],
+ 'Boards, from the side':[['modules',32,41,0,'Heat sink'],['modules',32,34,8,'A7Z'],['pcb',25,30,12,'J1, socket'],['pcb',35,24,-14,'Our PCB'],['nano',27,34,46,'FPGA (Nano 20K)'],['nano',0,37.3,52,'Tie strap over the Nano'],['pcb',10,19,43.5,'Rear damper'],['pcb',29,29,-14,'Standoff M2.5'],['pcb',15,19,15.2,'Rubber damper'],['frame',14.6,36,-27.9,'Spacer, 10 mm longer'],['top',18,TOP+1,-20,'Top plate'],['frame',24,7,10,'Middle plate'],['frame',24,-1,-14,'Bottom plate'],['frame',15,-7,-15.2,'M3 screw through the frame'],['fchub',25,-13,0,'Power board'],['fchub',10,-20,34,'Capacitor'],['cover',27,-26,-20,'Cover']],
  'Boards, from the rear':[['modules',-32,34,10,'A7Z'],['pcb',35,24,20,'Our PCB'],['nano',20,35,54,'FPGA (Nano 20K)'],['pcb',-10,19,43.5,'Rear damper'],['top',-22,TOP-7,88,'NeoPixel bar'],['frame',11,20,80.8,'Rear spacer'],['fchub',25,-13,20,'Power board'],['fchub',-8,-20,34,'Capacitor'],['cover',-27,-26,20,'Cover']],
  'Camera':[['frame',-10,31,-76,'Camera, tilted 15°'],['frame',-17,30,-52.9,'Clamp on the front spacer'],['frame',-16.8,10,-60,'Arm of the mount'],['frame',0,-1,-80,'Bottom plate'],['top',12,TOP+1,-70,'Top plate'],['frame',-14.6,3,-52.9,'Spacer']],
- 'NeoPixel bar':[['top',-22,TOP-7,88,'First LED: data comes in here'],['top',22,TOP-7,88,'LED 8'],['top',11,TOP-7,83.5,'Printed clip on the rear spacer'],['frame',11,20,80.8,'Rear spacer'],['top',-12,TOP+1,80,'Top plate']]};
+ 'NeoPixel bar, from outside':[['top',-22,TOP-7,88,'First LED: data comes in here'],['top',22,TOP-7,88,'LED 8'],['top',12.4,TOP-5,89.4,'Tie strap'],['top',-12.4,TOP-5,89.4,'Tie strap, between two LEDs'],['frame',11,15,80.8,'Rear spacer'],['top',-5,TOP+1,82,'Top plate']],
+ 'NeoPixel bar, from inside':[['top',-12.4,TOP-5,77.2,'Strap goes behind the spacer'],['top',12.4,TOP-14.2,80,'Head of the strap, end cut short'],['top',-7.8,TOP-9,84.3,'Foam pad'],['top',3,TOP-7,85.2,'NeoPixel bar'],['frame',11,15,80.8,'Rear spacer']]};
 const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.setAttribute('style','position:absolute;inset:0;width:100%;height:100%;pointer-events:none'); $('labels').before(svg);
 for(const k in boardTags) for(const [g,x,y,z,t] of boardTags[k]){ const s=document.createElement('span'),l=document.createElementNS(svg.namespaceURI,'line'); s.textContent=t; l.setAttribute('stroke','#fff'); l.setAttribute('stroke-width','1.5'); svg.append(l); $('labels').append(s); tags.push({g,p:V(x,y,z),s,l,only:k}) }
 const wanted=t=>t.only?t.only===board:!board&&groups[t.g].visible;
@@ -276,7 +287,7 @@ function place(){ const w=stage.clientWidth,h=stage.clientHeight,done=[],c=mid()
 /* ---- controls ---- */
 const mid=()=>board in mountOf?F.localToWorld(V(...mountOf[board])):close?groups[boardOf[board]||'pcb'].localToWorld(V(0,{A7Z:35,FPGA:34,'Power board':-14}[board]||24,board==='A7Z'||board==='Power board'?0:board==='FPGA'?43.5:18)):V(0,64+(low?25:0)+55*pull,0);
 function view(d){ const s=(.86+.5*pull+(low?.15:0))*Math.max(1,1.15/cam.aspect); const k=close?.5*Math.max(1,1.15/cam.aspect):s; ctl.target.copy(mid()); cam.position.copy(mid()).add(V(...d).multiplyScalar(k)) }
-const views={'From the front':[-270,250,-390],'Rear':[270,170,420],'Top':[0,600,1],'Left side':[-600,40,0],'Right side':[600,40,0],'Front':[0,40,-600],'From below':[-190,-400,-230],'Boards apart':[-300,300,-360]}, boardViews={'PCB, top side':[0,400,100],'PCB, holes':[0,-400,-60],'A7Z':[-70,250,-170],'FPGA':[0,250,90],'Power board':[0,-330,-60]}, mountViews={'Boards, from the side':[440,30,0],'Boards, from the rear':[0,30,440],'Camera':[-190,70,-190],'NeoPixel bar':[-90,40,250]}; let now='From the front';
+const views={'From the front':[-270,250,-390],'Rear':[270,170,420],'Top':[0,600,1],'Left side':[-600,40,0],'Right side':[600,40,0],'Front':[0,40,-600],'From below':[-190,-400,-230],'Boards apart':[-300,300,-360]}, boardViews={'PCB, top side':[0,400,100],'PCB, holes':[0,-400,-60],'A7Z':[-70,250,-170],'FPGA':[0,250,90],'Power board':[0,-330,-60]}, mountViews={'Boards, from the side':[440,30,0],'Boards, from the rear':[0,30,440],'Camera':[-190,70,-190],'NeoPixel bar, from outside':[-90,40,210],'NeoPixel bar, from inside':[-75,-25,-150]}; let now='From the front';
 const button=(box,t,on,f,dot)=>{const b=document.createElement('button'); if(dot){const i=document.createElement('i');i.style.background=dot;b.append(i)} b.append(t); if(on!==null)b.setAttribute('aria-pressed',on); b.onclick=()=>f(b); box.append(b); return b};
 const toggle=(b,v)=>b.setAttribute('aria-pressed',v);
 const go=(k,b)=>{ now=k; board=k in boardViews||k in mountViews?k:''; close=!!board||k==='Boards apart'; for(const o of [...$('views').children,...$('boards').children,...$('mounts').children]) toggle(o,o===b); floor.visible=!close&&k!=='From below'; build(); view(way(k)) }, way=k=>views[k]||boardViews[k]||mountViews[k];

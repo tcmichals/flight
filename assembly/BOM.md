@@ -17,6 +17,8 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 1 | Matek FCHUB-12S V2 | Have | Matek's guide: 8 to 60 V in; 5 V 5 A; 12 V 4 A; 4 x 70 A; current sensor 440 A. 50 x 55 mm, 21 g (shop) |
 | 8+ | Props 5030 | Decide | owner, 2026-12-27: 5030 or 5045; 5030 first ([../docs/FIRST_HOVER.md](../docs/FIRST_HOVER.md)). Two directions, and spares |
 | 1 | Battery 4S LiPo with XT60 | Decide | **4 cells at most**: ESCs and motors. Capacity after the weight is known |
+| 3 + spares | Tie straps, 2.5 mm wide, 100 mm long | Buy | two for the NeoPixel bar at the rear spacers, one over the Nano 20K, which has no screw holes |
+| - | Double-sided foam tape, about 2 mm | Buy | between bar and spacer: no sliding, no contact with the metal |
 | 1 | Battery strap, non-slip pad | Buy | |
 
 ## Electronics
@@ -31,7 +33,7 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 1 | GPS (u-blox 8) with compass | Have | ran on 2026-12-30 |
 | 1 | ADS1015 breakout | Have, not connected (owner) | battery voltage and current, later. Its place on the PCB is beside the IMU |
 | 1 | Receiver and transmitter | **Decide** | six PWM wires work with today's FPGA. A serial receiver needs a new FPGA block |
-| 1 | NeoPixel bar, 8 LEDs (WS2812), about 51 x 10 mm | Decide | across the rear, on printed clips, facing back. Up to 60 mA for each LED at full white (general knowledge): 0.5 A |
+| 1 | NeoPixel bar, 8 LEDs (WS2812), about 51 x 10 mm | Decide | across the rear, facing back, tied to the two rear spacers. Up to 60 mA for each LED at full white (general knowledge): 0.5 A |
 
 ## Top board (one PCB)
 | Qty | Part | State |

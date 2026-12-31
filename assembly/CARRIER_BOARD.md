@@ -49,7 +49,7 @@ Measured from the middle of the frame's 30.5 mm pattern, seen from above: right 
 
 * Outline: 70 mm wide from +22 to -21, narrowing to 56 mm at -25, end at -55.5.
 * The A7Z's middle is 2.5 mm in front of the frame's, so that its socket leaves the M3 screws free. Order: PCB to the frame first, then the A7Z.
-* The Nano 20K has no screws in this plan: whether it has holes was not checked. A strap, or solder its pins.
+* The Nano 20K has no screw holes (owner, 2026-12-30). A tie strap holds it: through a slot of 3.6 x 1.6 mm in the PCB (0, -30.4), over the Nano, around the PCB's rear edge. Soldering its pins is lower and stronger, but final.
 * Holes of the A7Z: from the owner's stereo mount drawing in `cubie`. Holes of the frame: from the maker's drawing.
 
 ### Where the connectors are
