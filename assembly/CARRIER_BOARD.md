@@ -24,17 +24,29 @@ From top to bottom:
 * **Open**: where the battery goes (on top, or under the cover).
 * In 3D, with every wire: [3d/index.html](3d/index.html), open it in a browser (it loads its 3D library from the internet).
 
-## Fit in the TBS Source One V5 (from the maker's drawings, not measured on a frame)
+## Fit in the TBS Source One V6 (from the maker's drawing, not measured on a frame)
 | | |
 | :--- | :--- |
-| Free length between the spacers, front to rear | 75.8 mm between their middles, about 71 mm free |
+| Free length between the spacers, front to rear | 55.8 mm between their middles, about 50.8 mm free |
+| Our PCB, 70 x 40 mm, **lying across the frame** | 5.4 mm to the spacers, 17 mm to the props. Lengthwise it hits the spacers |
 | Height above the middle plate | 22 mm as sold, 42 mm with 20 mm extensions |
-| Our stack above the middle plate | about 27 mm, about 35 mm with a heat sink: damper 15 (the Nano hangs in it), PCB 1.6, socket 8.5, A7Z with parts about 3. The heights of the parts are estimates |
-| FCHUB under the frame | its 30.5 x 30.5 mm holes meet the frame's; it is wider than the plate (50 against 42.5 mm), nothing is in its way |
+| Our stack above the middle plate | about 28 mm, about 35 mm with a heat sink: damper 15 (the Nano hangs in it), PCB 1.6, socket 8.5, A7Z with parts about 3. The heights of the parts are estimates |
+| FCHUB under the frame | its 30.5 x 30.5 mm holes meet the frame's |
 
-* So: **PCB 40 x 70 mm, A7Z on top, Nano on the lower side.** The flat 125 mm board does not fit this frame.
-* The frame's camera plates are made for 30 mm; with longer spacers they do not fit, and a camera needs another holder.
-* **The motor order is mirrored** under the frame, see [WIRING.md](WIRING.md). J5 has to follow it.
+* **PCB 70 x 40 mm: A7Z on top, Nano 20K plugged into the lower side, IMU and ADC on the board itself** (owner: Nano and IMU on the PCB).
+* The PCB stands out about 11 mm on each side of the frame's plate. In a crash it is less protected there.
+* The IMU's axes are turned with the board. Set and check the alignment again (roll, pitch, yaw by hand) before the first flight.
+
+### Which edge
+| Edge | Connectors |
+| :--- | :--- |
+| Front | J5 (motor signals, left), U1, J6 (receiver, right, pins lying flat). The A7Z's USB-C sockets and its camera cable come out here too |
+| Rear | J4 (GPS, compass), J7 (NeoPixel bar), J9 (5 V), J10 (console) |
+
+### Camera
+* One, facing forward (owner). Radxa 13M 214, 32 x 32 mm, straight to the A7Z's socket J7 on its lower side with the 150 mm cable; nothing of it goes through our PCB.
+* The frame's camera plates leave about 20 mm between them, so it gets a printed mount on the two front spacers.
+* **Not done**: the camera in the Linux image that runs INAV, and its load and heat next to the control loop.
 
 ## Two boards, one of them bought
 | | Top board | Bottom board |
@@ -47,7 +59,7 @@ From top to bottom:
 * The FCHUB already takes the four motor signals from an 8-pin plug to its corners. So a second PCB of our own is not needed, **if its 50 x 55 mm fit the frame**.
 * The IMU goes near the middle of the quad, on the top board behind the dampers, away from the motor and battery wires.
 * A cable, not a stiff plug between the boards: a plug would pass the shaking around the dampers.
-* Size of the top board: 40 x 70 mm in the chosen frame, one module on each side. Another frame, another size.
+* Size of the top board: 70 x 40 mm, across the chosen frame. Another frame, another size.
 * Motors, ESCs and the way the battery is wired: [WIRING.md](WIRING.md). Parts: [BOM.md](BOM.md).
 
 ## Connectors
@@ -55,12 +67,12 @@ From top to bottom:
 | :--- | :--- | :--- |
 | J1 | A7Z, 2 x 20 socket, 2.54 mm | see the nets |
 | J2 | Nano 20K, two rows of sockets | see the nets |
-| J3 | IMU breakout ICM-42688-P, on a soft mount, short cable | 3.3 V, GND, SCLK, MOSI, MISO, CS, INT1 |
+| J3 | IMU ICM-42688-P, soldered to the PCB: no plug, no cable (owner, 2026-12-30) | 3.3 V, GND, SCLK, MOSI, MISO, CS, INT1 |
 | J4 | GPS and compass, 6 pins | 5 V, GND, TX, RX, SDA, SCL |
 | J5 | FCHUB, 8 pins | S4, S3, S2, S1, free, current, GND, **free**: the FCHUB's last pin carries 12 V or battery voltage |
 | J6 | Receiver, 6 PWM channels | 5 V, GND, 6 signals |
-| J7 | LED strip, 3 pins | 5 V, GND, data |
-| J8 | ADS1015 board, 6 pins; left empty at first | 3.3 V, GND, SDA, SCL, battery voltage, current |
+| J7 | NeoPixel bar, 3 pins | 5 V, GND, data |
+| J8 | ADS1015 board, its place on the PCB beside the IMU; left empty at first. **Its battery input needs a divider**: more than 3.3 V destroys it | 3.3 V, GND, SDA, SCL, battery voltage, current |
 | J9 | 5 V in | 5 V, GND |
 | J10 | A7Z console, 3 pins | GND, TX, RX |
 
@@ -69,9 +81,9 @@ Proposed types, all with a lock or soldered, because this board shakes:
 | :--- | :--- | :--- |
 | J9, 5 V in | JST-XH, 2 pins, and two large solder pads beside it | 3 A a contact. **Not XT30**: that is a battery plug, and the battery on this input destroys everything |
 | J5, FCHUB | JST-SH, 8 pins, and solder pads | the FCHUB has the same plug |
-| J3, J4, J8 | JST-GH, 7, 6 and 6 pins | they lock; common on flight controllers; about 1 A a contact |
+| J4 | JST-GH, 6 pins | it locks; common on flight controllers; about 1 A a contact |
 | J6, receiver | 2.54 mm pins, 3 x 6 | fits normal servo cables |
-| J7, LED strip | JST-XH, 3 pins | current of the strip; limit it in software |
+| J7, NeoPixel bar | JST-XH, 3 pins | current of the bar; limit it in software |
 | J1, J2 | 2.54 mm sockets, and a screw or strap for each module | sockets alone let go when it shakes |
 | J10 | 2.54 mm pins, 3 | bench only |
 
@@ -102,10 +114,10 @@ Drawn with KiCad.
 | R | 10k at each motor signal: to 3.3 V as [SPEC-TN20K-04] says; flashing ESCs and two-way DShot need it so. The place for GND is only for the case that an ESC does not start its program with a high wire (row M12, on the bench); 33 ohm in series in clock and data of the link | [SPEC-TN20K-04]; less ringing |
 
 ## To settle before drawing
-1. Frame: chosen, TBS Source One V5. Check the free space on the real one before the PCB is ordered.
+1. Frame: chosen, TBS Source One V6. Check the free space on the real one before the PCB is ordered.
 2. A7Z: position of the header and holes, from Radxa's drawing.
 3. Nano 20K: which header pin carries which FPGA pin, row distance, and whether its USB 5 V is joined to its 5 V pin (two supplies at once).
-4. IMU breakout: its size, pin order and axes.
+4. IMU: the breakout soldered flat, or the chip itself. The breakout's size, pin order and axes; the same for the ADS1015 board.
 5. 5 V: the FCHUB gives 5 A. The A7Z's peak was not measured.
 6. Receiver: six PWM wires, or a serial receiver (one wire, and it says when the transmitter is lost). Serial needs a new FPGA block.
 7. Order: motors only after rows M12 and M13 on the bench.

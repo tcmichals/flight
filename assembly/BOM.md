@@ -7,9 +7,9 @@ Values marked "shop" come from sellers' pages and were not measured.
 ## Aircraft
 | Qty | Part | State | Facts |
 | :--- | :--- | :--- | :--- |
-| 1 | Frame, 5 inch, 30.5 x 30.5 mm holes | Buy | **TBS Source One V5** (owner, 2026-12-30: smaller than the V6), 226 mm. The maker's drawings: [github.com/tbs-trappy/source_one](https://github.com/tbs-trappy/source_one/tree/07a8690), GPL-3.0; [review](https://oscarliang.com/source-one-v5). **Check that the parcel is a V5**: some shops sell the V6 (240 mm) on their V5 page. Listed at [Pyrodrone](https://pyrodrone.com/products/pyrodrone-source-one-v5-5-inch-drone-frame-kit) on 2026-12-30; ask for stock |
-| 2 to 4 | Spare arms for the V5 | Buy with the frame | arms break, and V6 arms do not fit (shop) |
-| 8 | Spacer extension M3, 20 mm, inside and outside thread | Buy with this frame | as sold it has 22 mm above the middle plate; our boards need about 34 mm |
+| 1 | Frame, 5 inch, 30.5 x 30.5 mm holes | Buy | **TBS Source One V6, 5 inch** (owner, 2026-12-30: spare parts are easier to get than for the V5), 240 mm. The maker's drawing: [github.com/tbs-trappy/source_one](https://github.com/tbs-trappy/source_one/tree/232ccff), GPL-3.0. Sold by [TBS](https://www.team-blacksheep.com/product/tbs-source-one-v6-5inch) and many shops |
+| 2 to 4 | Spare arms for the V6 | Buy with the frame | arms break; sold in packs of two (maker's drawing). V5 arms do not fit (shop) |
+| 8 | Spacer extension M3, 20 mm, inside and outside thread | Buy with the frame | as sold it has 22 mm above the middle plate; our boards need about 35 mm with a heat sink |
 | 4 | Motor Racerstar 2205S | Have | 2 to 4 cells, 5 inch props, M3 screws (shop). KV: read it from the motor. Current up to 27.6 A (shop, for the BR2205 line) |
 | 4 | ESC Racerstar RS30A V2 | Have | 2 to 4 cells, 30 A, BLHeli_S, DShot600, no 5 V output, chip EFM8BB21 (shop) |
 | 1 | Matek FCHUB-12S V2 | Have | Matek's guide: 8 to 60 V in; 5 V 5 A; 12 V 4 A; 4 x 70 A; current sensor 440 A. 50 x 55 mm, 21 g (shop) |
@@ -23,11 +23,13 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 1 | Radxa Cubie A7Z v2, 2 GB | Have | 65 x 30 mm |
 | 1 | Heat sink for the A7Z | Decide | 57 °C at the most with all cores busy, on the bench, for 47 s (2026-12-30) |
 | 1 | Sipeed Tang Nano 20K | Have | 54.04 x 22.55 mm; design in its flash |
-| 1 | IMU breakout ICM-42688-P | Have | ran on 2026-12-30 |
+| 1 | IMU ICM-42688-P | Have, as a breakout | ran on 2026-12-30. On the PCB itself, no cable (owner) |
+| 1 | Camera Radxa 13M 214 (Sony IMX214) and its 150 mm cable | Have (owner's `cubie` project) | one, facing forward (owner). 32 x 32 mm, screw holes 28 x 28 mm, M2. 66 degrees across, autofocus: narrow for flying by video. Ran on an A7Z v2 with the owner's other Linux image, not together with INAV |
+| 1 | Camera mount, TPU, printed | To design | on the two front spacers; the frame's own camera plates leave only about 20 mm |
 | 1 | GPS (u-blox 8) with compass | Have | ran on 2026-12-30 |
-| 1 | ADS1015 breakout | Have, not connected (owner) | battery voltage and current, later |
+| 1 | ADS1015 breakout | Have, not connected (owner) | battery voltage and current, later. Its place on the PCB is beside the IMU |
 | 1 | Receiver and transmitter | **Decide** | six PWM wires work with today's FPGA. A serial receiver needs a new FPGA block |
-| 1 | WS2812 strip | Decide | up to 60 mA for each LED at full white (general knowledge): 8 LEDs are 0.5 A |
+| 1 | NeoPixel bar, 8 LEDs (WS2812), about 51 x 10 mm | Decide | across the rear, on printed clips, facing back. Up to 60 mA for each LED at full white (general knowledge): 0.5 A |
 
 ## Top board (one PCB)
 | Qty | Part | State |
@@ -42,7 +44,7 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 3 | 33 ohm, 0805: clock and data of the link | Buy |
 | 1 + 2 | Sockets 2.54 mm: 2 x 20 for the A7Z, 1 x 20 twice for the Nano | Buy |
 | 1 | JST-SH 1.0 mm, 8 pins (J5), and its cable | Buy |
-| 1, 2 | JST-GH, 7 pins (J3), 6 pins (J4, J8) | Buy |
+| 1 | JST-GH, 6 pins (J4) | Buy |
 | 1 each | JST-XH, 2 and 3 pins (J9, J7) | Buy |
 | 1 | Pins 2.54 mm: 3 x 6 (J6), 1 x 3 (J10) | Buy |
 

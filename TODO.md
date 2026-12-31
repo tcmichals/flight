@@ -28,6 +28,7 @@ Measured values: `inav-real/engineering_log.md`.
 - [ ] Later (owner, 2026-12-30: not connected yet): battery. The converter is an ADS1015. On the compass's I2C bus (header 3 and 5), read by the E902, supplied with 3.3 V. Missing: its driver on the E902 and the battery packet; INAV's side is done (`inav-real` [SPEC-IR-31]).
 - [x] Studio plugin with live data: links, control step times, temperature, CPU load ([SPEC-FLIGHT-30]). Tried with the simulated flight only.
 - [ ] The same with the real A7Z: `tools/studio.py --board root@<address>`.
+- [ ] Camera (one Radxa 13M 214, forward) in the Linux image that runs INAV; then measure control step times and temperature with it streaming.
 - [ ] Video started and stopped by an INAV switch: `vision-stream-board` is on the board and stays its own process, away from the flight core.
 - [ ] Frame (owner is choosing), parts and wiring: `assembly/`. The FCHUB-12S V2 is the bottom board if it fits.
 - [ ] ESC firmware Bluejay (owner, 2026-12-30), flashed by Studio through A7Z and FPGA ([SPEC-FLIGHT-28]). Serial on the motor pin and the server for the configurator are there, in simulation. Next: new FPGA design on the Nano, one ESC on the bench, read before writing; then the Studio plugin.

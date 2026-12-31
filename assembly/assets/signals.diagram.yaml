@@ -1,14 +1,14 @@
 title: "Signals: who is wired to whom"
-desc: The IMU and the GPS with compass are wired to the Cubie A7Z's header and read by its E902 core. The A7Z talks to the Tang Nano 20K over five wires. The Nano reads the receiver and drives the LED strip and four motor signals. The motor signals go through the FCHUB's 8-pin plug to its corners and from there to the four ESCs.
+desc: The IMU and the GPS with compass are wired to the Cubie A7Z's header and read by its E902 core. The A7Z talks to the Tang Nano 20K over five wires. The Nano reads the receiver and drives the NeoPixel bar and four motor signals. The motor signals go through the FCHUB's 8-pin plug to its corners and from there to the four ESCs. The camera goes straight to the A7Z.
 grid: {col: 200, row: 104, gap_x: 120, gap_y: 46}
 nodes:
   - {id: imu, label: "IMU ICM-42688-P", text: ["SPI, 5 signals"], at: [0, 0], kind: mem}
   - {id: gps, label: "GPS and compass", text: ["UART, I2C"], at: [0, 1], kind: mem}
   - {id: adc, label: "ADS1015, later", text: ["battery voltage", "and current"], at: [0, 2], kind: muted}
-  - {id: a7z, label: "Cubie A7Z", text: ["INAV on Linux,", "drivers on the E902"], at: [1, 1], kind: accent}
+  - {id: a7z, label: "Cubie A7Z", text: ["INAV on Linux,", "drivers on the E902,", "camera"], at: [1, 1], kind: accent}
   - {id: nano, label: "Tang Nano 20K", text: ["motor signals,", "RC, LEDs"], at: [2, 1], kind: hw}
   - {id: rx, label: "Receiver", text: ["6 PWM wires,", "3.3 V only"], at: [2, 0], kind: mem}
-  - {id: led, label: "LED strip", text: ["WS2812, 5 V"], at: [2, 2], kind: soft}
+  - {id: led, label: "NeoPixel bar", text: ["WS2812, 5 V"], at: [2, 2], kind: soft}
   - {id: hub, label: "FCHUB-12S V2", text: ["8-pin plug to", "the four corners"], at: [3, 1], kind: hw}
   - {id: esc, label: "4 ESCs", text: ["signal and GND", "at each corner"], at: [4, 1], kind: warn}
 edges:
