@@ -15,7 +15,7 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 4 | Motor Racerstar 2205S | Have | 2 to 4 cells, 5 inch props, M3 screws (shop). KV: read it from the motor. Current up to 27.6 A (shop, for the BR2205 line) |
 | 4 | ESC Racerstar RS30A V2 | Have | 2 to 4 cells, 30 A, BLHeli_S, DShot600, no 5 V output, chip EFM8BB21 (shop) |
 | 1 | Matek FCHUB-12S V2 | Have | Matek's guide: 8 to 60 V in; 5 V 5 A; 12 V 4 A; 4 x 70 A; current sensor 440 A. 50 x 55 mm, 21 g (shop) |
-| 8+ | Props 5030 | Decide | owner, 2026-12-27: 5030 or 5045; 5030 first ([../docs/FIRST_HOVER.md](../docs/FIRST_HOVER.md)). Two directions, and spares |
+| 16 | Props, 3 blades (owner, 2026-12-30): **HQProp 5x4x3 V1S** proposed | Buy | 8 clockwise, 8 counter-clockwise: one set and three spares. 5 mm hole, about 4.7 g (shop). Not 5045 with 3 blades: a similar 2205 motor took 35.9 A at full throttle on 4 cells ([test](https://oscarliang.com/emax-rs2205s-2300kv-motors/)), our ESCs are 30 A. Not 5.1 inch: only about 5 mm are free to the PCB. The first hover plan still says 5030 first ([../docs/FIRST_HOVER.md](../docs/FIRST_HOVER.md)) |
 | 1 | Battery 4S LiPo with XT60 | Decide | **4 cells at most**: ESCs and motors. Capacity after the weight is known |
 | 3 + spares | Tie straps, 2.5 mm wide, 100 mm long | Buy | two for the NeoPixel bar at the rear spacers, one over the Nano 20K, which has no screw holes |
 | - | Double-sided foam tape, about 2 mm | Buy | between bar and spacer: no sliding, no contact with the metal |

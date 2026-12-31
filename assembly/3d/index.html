@@ -122,7 +122,7 @@ const I={
  conn:n=>[n,'On our PCB. Type and pins are in CARRIER_BOARD.md.','Not drawn yet'],
  esc:n=>['ESC of motor '+n,'Racerstar RS30A V2, 30 A, 2 to 4 cells. Bluejay firmware goes in through the motor signal wire.','You have it. Never connected.'],
  motor:(n,p,t)=>['Motor '+n+', '+p,'Racerstar 2205S. Turns '+t+', seen from above. To turn the other way, exchange two of its three wires.','You have it. Never connected.'],
- prop:n=>['Prop of motor '+n,'5030. Stays off until the checklist allows it.','To decide']};
+ prop:n=>['Prop of motor '+n,'5 inch, 3 blades, 4.0 pitch, proposed: HQProp 5x4x3 V1S. Stays off until the checklist allows it.','To buy']};
 
 const F=group('frame',34,0), P=group('fchub',34,-42), C=group('cover',34,-70), B=group('pcb',26,46), M=group('modules',26,86), T=group('top',34,120), R=group('props',34,45);
 // Frame: TBS Source One V6, outlines from its own drawing (github.com/tbs-trappy/source_one, So1-V6-2025-AUG-19.dxf, GPL-3.0). Flat numbers: x, z, x, z
@@ -142,7 +142,7 @@ for(const n in corner){ const [x,z,place,turn]=corner[n], sx=Math.sign(x), sz=Ma
   const e=box(F,28,5,13,'#17324f',x*.6,9,z*.6,I.esc(n)); e.rotation.y=a; const e2=box(F,9,1.4,8,'#222',x*.6,12,z*.6,I.esc(n)); e2.rotation.y=a;
   cyl(F,3.2,34,'#d8dce0',x,-17,z,I.leg); cyl(F,4.6,4,'#222',x,-32,z,I.leg);
   const cw=turn=='clockwise'?1:-1, pg=new THREE.Group(); pg.position.set(x,28,z); pg.rotation.y=.5*sx*sz; R.add(pg);
-  for(const s of [0,Math.PI]){ const b=new THREE.Shape(); b.moveTo(3,-3); b.quadraticCurveTo(22,-9*cw-1,46,-5*cw); b.quadraticCurveTo(62,-2*cw,63.5,0); b.quadraticCurveTo(50,4*cw+1,20,4*cw+1); b.lineTo(3,3);
+  for(const s of [0,1,2].map(i=>i*Math.PI*2/3)){ const b=new THREE.Shape(); b.moveTo(3,-3); b.quadraticCurveTo(22,-9*cw-1,46,-5*cw); b.quadraticCurveTo(62,-2*cw,63.5,0); b.quadraticCurveTo(50,4*cw+1,20,4*cw+1); b.lineTo(3,3);
     const geo=new THREE.ExtrudeGeometry(b,{depth:1.1,bevelEnabled:false}); geo.rotateX(-Math.PI/2+.16*cw); geo.rotateY(s);
     const o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:lin('#ffd23f'),transparent:true,opacity:.55,roughness:.4,side:THREE.DoubleSide})); o.userData.info=I.prop(n); pg.add(o); pick.push(o) }
   const hub=new THREE.Mesh(new THREE.CylinderGeometry(5,5,6,24),mat('#e0b52a')); hub.position.y=1; hub.userData.info=I.prop(n); pg.add(hub); pick.push(hub);
