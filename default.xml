@@ -21,7 +21,7 @@
            revision="316da70cb618e5e95a2719486b8189d381e49c6b"/>
   <!-- The program that will fly: main of the same repository, checked out as inav-real. -->
   <project name="inav" path="inav-real" upstream="main"
-           revision="6166f987626e2b816c6cc410b353719e8726985a"/>
+           revision="041335ff9284821f7a8a85cbb2f2ccf6779eb37e"/>
   <!-- The originals ([SPEC-FLIGHT-15], [SPEC-FLIGHT-16]): INAV 9.1.1 flies unmodified, Betaflight 2026.12.2 is compared with. Never edited.
        They lie inside inav-real, the program that runs INAV. -->
   <project name="iNavFlight/inav" path="inav-real/external/inav" remote="upstream" upstream="master" clone-depth="1"
@@ -30,7 +30,7 @@
            revision="f2dcc029b93038e3bb7db1f6add578cea8463cbb"/>
   <!-- No sync-s: it pulls MicroPython's submodules recursively (1.8 GB). CMakeLists.txt fetches what a build needs. -->
   <project name="AbstractX" path="AbstractX" upstream="main"
-           revision="f2b382974611cbb8bd61e524c2542fc686f98180"/>
+           revision="7714afbe8d3657f4ed209f4d4a5567e16c1de80f"/>
   <project name="abstractx-fpga" path="abstractx-fpga" upstream="rc-decoder"
            revision="16141652cf79c4232af4aeaefe5c2e871ea329c5"/>
   <!-- AbstractX rtl/pio commit with isolation fixes -->

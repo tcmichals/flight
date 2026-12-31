@@ -5,12 +5,13 @@
 | :--- | :--- |
 | [BOM.md](BOM.md) | Every part: what is there, what to buy, what to decide |
 | [WIRING.md](WIRING.md) | Battery to motors, 5 V, and every signal, pin by pin, with the order to switch things on |
+| [3d/index.html](3d/index.html) | The whole aircraft in 3D with every wire; open it in a browser |
 | [CARRIER_BOARD.md](CARRIER_BOARD.md) | The top board to be drawn in KiCad: connectors, nets, parts |
 
 **Not built.** No ESC, motor, battery or receiver was connected to the A7Z or the FPGA until now. May it fly: [../docs/FLIGHT_READY.md](../docs/FLIGHT_READY.md).
 
 ## Order of work
-1. Measure: ESC, motor holes, FCHUB, and the frame's free space ([BOM.md](BOM.md), "Measure first"). Then choose the frame.
+1. Order the frame (TBS Source One V5) with spare arms. When it is there, measure: ESC, motor holes, FCHUB and the free space ([BOM.md](BOM.md), "Measure first").
 2. Bench, **no props**, with wires as today: FCHUB alone, then 5 V, then the motor pins on a scope, then one ESC ([WIRING.md](WIRING.md), "First power-on").
 3. Schematic of the top board, checked against [WIRING.md](WIRING.md), then layout for the chosen frame, then order.
 4. ESC firmware (Bluejay), one ESC first.

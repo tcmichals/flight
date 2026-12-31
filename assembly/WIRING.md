@@ -1,6 +1,8 @@
 # Wiring
 <!-- @impl [SPEC-FLIGHT-29] docs/SPECIFICATION.md: wiring of the aircraft, battery included. -->
 
+In 3D: [3d/index.html](3d/index.html).
+
 A plan. Tried on the bench until now: A7Z with IMU, GPS, compass and FPGA (2026-12-30). **Never connected: battery, FCHUB, ESCs, motors, receiver.**
 Pins of the A7Z and the FPGA belong to `AbstractX/docs/tier3_targets/hardware/CUBIE_A7Z_E902_WIRING.md` and `abstractx-fpga/hw/tang_nano20k/SPECIFICATION.md`
 [SPEC-TN20K-04]; if this page differs, those are right. FCHUB: Matek's [quick start guide](https://www.mateksys.com/downloads/Manual/FCHUB-12S-V2_Manual.pdf), Rev 1.0.
@@ -25,14 +27,15 @@ Pins of the A7Z and the FPGA belong to `AbstractX/docs/tier3_targets/hardware/CU
 The FCHUB's 5 V gives 5 A, 6 A for a moment. The users' sum is not measured (A7Z, Nano, GPS, receiver, LEDs).
 
 ## Motors: which corner
-Battery pads to the **rear**, parts side up. Then the labels of the FCHUB fit INAV's order for a quad in X. Seen from above, nose up:
+The FCHUB is **under** the frame, parts facing down, battery pads to the **rear** (owner's stack, 2026-12-30). That turns it over: its left and right change sides.
+**Wired by its labels, every motor gets another motor's command, and the aircraft flips at take-off.** So our PCB crosses them at J5. Seen from above, nose up:
 
 | | Left | Right |
 | :--- | :--- | :--- |
-| **Front** | motor 4, `S4`, clockwise | motor 2, `S2`, counter-clockwise |
-| **Rear** | motor 3, `S3`, counter-clockwise | motor 1, `S1`, clockwise |
+| **Front** | motor 4 at `S2`, clockwise | motor 2 at `S4`, counter-clockwise |
+| **Rear** | motor 3 at `S1`, counter-clockwise | motor 1 at `S3`, clockwise |
 
-This is read from the drawing and INAV's order; row M2 of the checklist proves it. Turned another way, or upside down, the corners are wrong.
+This is worked out from Matek's drawing and INAV's order, not tried. Row M2 of the checklist proves it, props off. Mounted another way (parts up, or battery pads to the front) the table is wrong.
 
 ## Signals
 ![IMU, GPS and later the ADS1015 to the A7Z; A7Z to the Nano 20K; receiver, LEDs and four motor signals at the Nano; motor signals through the FCHUB to the ESCs](assets/signals.svg)
@@ -41,7 +44,8 @@ Top board J5 to the FCHUB's 8-pin JST-SH plug, in the order printed on the FCHUB
 
 | FCHUB | S4 | S3 | S2 | S1 | TLM | Cur | G | V |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Goes to | FPGA 54 | FPGA 56 | FPGA 41 | FPGA 42 | open | ADS1015 A1, later | GND | **not wired** |
+| Motor | 2 | 1 | 4 | 3 | | | | |
+| Goes to | FPGA 41 | FPGA 42 | FPGA 54 | FPGA 56 | open | ADS1015 A1, later | GND | **not wired** |
 
 * From the FCHUB's corner, `S` and `G` go to that ESC's signal wire and signal ground, twisted. `TLM` stays open: these ESCs have no such wire.
 * IMU, GPS, compass, FPGA link, receiver and LEDs: nets and header pins in [CARRIER_BOARD.md](CARRIER_BOARD.md), "Nets".

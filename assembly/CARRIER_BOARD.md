@@ -11,6 +11,31 @@ if this page differs, those are right. IMU, GPS, compass and FPGA link ran with 
 * 4 layers, with a whole ground layer: the 10 MHz link failed on the bench without a good ground.
 * Motor current never crosses this board. It stays on the FCHUB-12S and the ESCs.
 
+## The stack (owner, 2026-12-30)
+From top to bottom:
+1. A7Z, plugged into our PCB.
+2. Our PCB: IMU, Nano 20K, all connectors. One PCB of our own, no second one.
+3. Rubber dampers.
+4. Frame. The 8-pin motor cable and the two 5 V wires pass through it.
+5. Matek FCHUB-12S, under the frame: battery and ESCs.
+
+* The FCHUB does not share the space above the frame, so only its 50 x 55 mm and holes have to fit, not its height.
+* It is the lowest part and has bare battery pads: it needs **landing legs and a cover that does not conduct**.
+* **Open**: where the battery goes (on top, or under the cover).
+* In 3D, with every wire: [3d/index.html](3d/index.html), open it in a browser (it loads its 3D library from the internet).
+
+## Fit in the TBS Source One V5 (from the maker's drawings, not measured on a frame)
+| | |
+| :--- | :--- |
+| Free length between the spacers, front to rear | 75.8 mm between their middles, about 71 mm free |
+| Height above the middle plate | 22 mm as sold, 42 mm with 20 mm extensions |
+| Our stack above the middle plate | about 27 mm, about 35 mm with a heat sink: damper 15 (the Nano hangs in it), PCB 1.6, socket 8.5, A7Z with parts about 3. The heights of the parts are estimates |
+| FCHUB under the frame | its 30.5 x 30.5 mm holes meet the frame's; it is wider than the plate (50 against 42.5 mm), nothing is in its way |
+
+* So: **PCB 40 x 70 mm, A7Z on top, Nano on the lower side.** The flat 125 mm board does not fit this frame.
+* The frame's camera plates are made for 30 mm; with longer spacers they do not fit, and a camera needs another holder.
+* **The motor order is mirrored** under the frame, see [WIRING.md](WIRING.md). J5 has to follow it.
+
 ## Two boards, one of them bought
 | | Top board | Bottom board |
 | :--- | :--- | :--- |
@@ -22,7 +47,7 @@ if this page differs, those are right. IMU, GPS, compass and FPGA link ran with 
 * The FCHUB already takes the four motor signals from an 8-pin plug to its corners. So a second PCB of our own is not needed, **if its 50 x 55 mm fit the frame**.
 * The IMU goes near the middle of the quad, on the top board behind the dampers, away from the motor and battery wires.
 * A cable, not a stiff plug between the boards: a plug would pass the shaking around the dampers.
-* Size of the top board: after the frame is chosen. Narrow frame: A7Z and Nano one behind the other, about 125 x 36 mm. Otherwise one on each side, about 70 x 40 mm.
+* Size of the top board: 40 x 70 mm in the chosen frame, one module on each side. Another frame, another size.
 * Motors, ESCs and the way the battery is wired: [WIRING.md](WIRING.md). Parts: [BOM.md](BOM.md).
 
 ## Connectors
@@ -77,7 +102,7 @@ Drawn with KiCad.
 | R | 10k at each motor signal: to 3.3 V as [SPEC-TN20K-04] says; flashing ESCs and two-way DShot need it so. The place for GND is only for the case that an ESC does not start its program with a high wire (row M12, on the bench); 33 ohm in series in clock and data of the link | [SPEC-TN20K-04]; less ringing |
 
 ## To settle before drawing
-1. Frame: free space, mounting holes and height for the stack, and whether the FCHUB fits.
+1. Frame: chosen, TBS Source One V5. Check the free space on the real one before the PCB is ordered.
 2. A7Z: position of the header and holes, from Radxa's drawing.
 3. Nano 20K: which header pin carries which FPGA pin, row distance, and whether its USB 5 V is joined to its 5 V pin (two supplies at once).
 4. IMU breakout: its size, pin order and axes.

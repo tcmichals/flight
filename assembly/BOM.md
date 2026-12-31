@@ -7,7 +7,9 @@ Values marked "shop" come from sellers' pages and were not measured.
 ## Aircraft
 | Qty | Part | State | Facts |
 | :--- | :--- | :--- | :--- |
-| 1 | Frame, 5 inch, 30.5 x 30.5 mm holes | **Decide** | first candidate TBS Source One V5: 226 mm, spacers 30 mm (shop). Measure first, see below |
+| 1 | Frame, 5 inch, 30.5 x 30.5 mm holes | Buy | **TBS Source One V5** (owner, 2026-12-30: smaller than the V6), 226 mm. The maker's drawings: [github.com/tbs-trappy/source_one](https://github.com/tbs-trappy/source_one/tree/07a8690), GPL-3.0; [review](https://oscarliang.com/source-one-v5). **Check that the parcel is a V5**: some shops sell the V6 (240 mm) on their V5 page. Listed at [Pyrodrone](https://pyrodrone.com/products/pyrodrone-source-one-v5-5-inch-drone-frame-kit) on 2026-12-30; ask for stock |
+| 2 to 4 | Spare arms for the V5 | Buy with the frame | arms break, and V6 arms do not fit (shop) |
+| 8 | Spacer extension M3, 20 mm, inside and outside thread | Buy with this frame | as sold it has 22 mm above the middle plate; our boards need about 34 mm |
 | 4 | Motor Racerstar 2205S | Have | 2 to 4 cells, 5 inch props, M3 screws (shop). KV: read it from the motor. Current up to 27.6 A (shop, for the BR2205 line) |
 | 4 | ESC Racerstar RS30A V2 | Have | 2 to 4 cells, 30 A, BLHeli_S, DShot600, no 5 V output, chip EFM8BB21 (shop) |
 | 1 | Matek FCHUB-12S V2 | Have | Matek's guide: 8 to 60 V in; 5 V 5 A; 12 V 4 A; 4 x 70 A; current sensor 440 A. 50 x 55 mm, 21 g (shop) |
@@ -51,6 +53,8 @@ Values marked "shop" come from sellers' pages and were not measured.
 | - | Silicone wire AWG 16, red and black | Buy | FCHUB to each ESC |
 | - | Silicone wire AWG 20, red and black | Buy | 5 V to the top board |
 | 1 | Capacitor 1000 uF, 35 V, low ESR | Buy | at the battery pads: takes the voltage peaks of the ESCs |
+| 4 | Landing legs, higher than the FCHUB with its wires | Decide | the FCHUB is under the frame (owner, 2026-12-30) |
+| 1 | Cover under the FCHUB, plastic | Decide | bare battery pads face the ground. Not carbon: it conducts |
 | 8 | M3 rubber dampers | Buy | top board; motor shaking disturbs the gyro |
 | 1 set | M3 screws and spacers, nylon at the boards | Buy | length after the frame |
 | 1 | **Current limiter ("smoke stopper") with XT60** | **Buy first** | a wiring fault then costs nothing |

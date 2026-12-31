@@ -416,3 +416,10 @@
 * **Why**: owner, 2026-12-30: battery and motors had no wiring plan and no parts list.
 * **Verified by**: `spec-change-review`
 * **Implementation Target**: `assembly/README.md`, `assembly/BOM.md`, `assembly/WIRING.md`, `assembly/CARRIER_BOARD.md`
+
+### `[SPEC-FLIGHT-30]` One Command Starts Studio
+* **Requirement**: `tools/studio.py` starts AbstractX Studio with this project's screens: the live view (`inav-real` [SPEC-IR-38]), the checkout and, if its folder is given, the ESC configurator. Without an address it shows a simulated flight, with one the board. It starts and changes nothing on the board.
+* **Why**: owner, 2026-12-30: Studio first.
+* **Verified by**: `spec-change-review`
+* **Implementation Target**: `tools/studio.py`
+* **Not checked**: the real board (switched off that day).
