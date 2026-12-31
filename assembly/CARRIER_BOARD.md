@@ -7,14 +7,14 @@ if this page differs, those are right. IMU, GPS, compass and FPGA link ran with 
 
 ## Idea: cheap because it holds bought modules
 * The board has sockets, connectors and a few small parts. No BGA, no fine pitch, all of it can be soldered by hand.
-* A7Z (65 x 30 mm) plugged in on one side, Tang Nano 20K (54.04 x 22.55 mm) on the other. About 70 x 40 mm, to be fitted to the frame.
+* A7Z (65 x 30 mm) and Tang Nano 20K (54.04 x 22.55 mm) both plugged in on the upper side, one behind the other. Size and holes: below, "Mounting holes".
 * 4 layers, with a whole ground layer: the 10 MHz link failed on the bench without a good ground.
 * Motor current never crosses this board. It stays on the FCHUB-12S and the ESCs.
 
 ## The stack (owner, 2026-12-30)
 From top to bottom:
 1. A7Z, plugged into our PCB.
-2. Our PCB: IMU, Nano 20K, all connectors. One PCB of our own, no second one.
+2. Our PCB: IMU, Nano 20K, all connectors, all on its upper side. One PCB of our own, no second one.
 3. Rubber dampers.
 4. Frame. The 8-pin motor cable and the two 5 V wires pass through it.
 5. Matek FCHUB-12S, under the frame: battery and ESCs.
@@ -28,20 +28,35 @@ From top to bottom:
 | | |
 | :--- | :--- |
 | Free length between the spacers, front to rear | 55.8 mm between their middles, about 50.8 mm free |
-| Our PCB, 70 x 40 mm, **lying across the frame** | 5.4 mm to the spacers, 17 mm to the props. Lengthwise it hits the spacers |
-| Height above the middle plate | 22 mm as sold, 42 mm with 20 mm extensions |
-| Our stack above the middle plate | about 28 mm, about 35 mm with a heat sink: damper 15 (the Nano hangs in it), PCB 1.6, socket 8.5, A7Z with parts about 3. The heights of the parts are estimates |
+| Our PCB, 70 mm wide and 77.5 mm long | flat, the spacers go through two holes. 3.4 mm to the front spacers, about 5 mm from its rear corners to the props |
+| Height above the middle plate | 22 mm as sold, 32 mm with 10 mm extensions |
+| Our stack above the middle plate | about 20 mm, about 27 mm with a heat sink: damper 7, PCB 1.6, socket 8.5, A7Z with parts about 3. The heights of the parts are estimates |
 | FCHUB under the frame | its 30.5 x 30.5 mm holes meet the frame's |
 
-* **PCB 70 x 40 mm: A7Z on top, Nano 20K plugged into the lower side, IMU and ADC on the board itself** (owner: Nano and IMU on the PCB).
+* **Flat, everything on the upper side** (owner: a stack with the Nano is too high): A7Z across the middle, Nano 20K across the rear, IMU and ADC on the board under the A7Z. The Nano under the PCB was 8 mm higher.
 * The PCB stands out about 11 mm on each side of the frame's plate. In a crash it is less protected there.
+* **5 mm to the rear props is little**: measure it on the real frame, with the PCB pushed aside on its dampers, before the PCB is ordered.
 * The IMU's axes are turned with the board. Set and check the alignment again (roll, pitch, yaw by hand) before the first flight.
 
-### Which edge
-| Edge | Connectors |
+### Mounting holes
+Measured from the middle of the frame's 30.5 mm pattern, seen from above: right is +, front is +.
+| Holes | Right, front (mm) | For |
+| :--- | :--- | :--- |
+| 4 x M3, 3.2 mm | ±15.25, ±15.25 | PCB to the frame, through rubber dampers |
+| 2 x M2, 2.2 mm | ±10, -43.5 | rear of the PCB to the frame's 20 mm holes |
+| 2 x 8 mm, no copper | ±14.6, -27.9 | the frame's spacers go through |
+| 4 x M2.5, 2.7 mm | ±29, +14 and ±29, -9 | A7Z on standoffs, 58 x 23 mm |
+
+* Outline: 70 mm wide from +22 to -21, narrowing to 56 mm at -25, end at -55.5.
+* The A7Z's middle is 2.5 mm in front of the frame's, so that its socket leaves the M3 screws free. Order: PCB to the frame first, then the A7Z.
+* The Nano 20K has no screws in this plan: whether it has holes was not checked. A strap, or solder its pins.
+* Holes of the A7Z: from the owner's stereo mount drawing in `cubie`. Holes of the frame: from the maker's drawing.
+
+### Where the connectors are
+| Place | Connectors |
 | :--- | :--- |
 | Front | J5 (motor signals, left), U1, J6 (receiver, right, pins lying flat). The A7Z's USB-C sockets and its camera cable come out here too |
-| Rear | J4 (GPS, compass), J7 (NeoPixel bar), J9 (5 V), J10 (console) |
+| Between A7Z and Nano, left to right | J9 (5 V) with D1 and C1, J7 (NeoPixel bar), U2, J4 (GPS, compass), J10 (console) |
 
 ### Camera
 * One, facing forward, for capturing video only, not for flying by it (owner, 2026-12-30). Radxa 13M 214, 32 x 32 mm, straight to the A7Z's socket J7 on its lower side with the 150 mm cable; nothing of it goes through our PCB.
@@ -59,7 +74,7 @@ From top to bottom:
 * The FCHUB already takes the four motor signals from an 8-pin plug to its corners. So a second PCB of our own is not needed, **if its 50 x 55 mm fit the frame**.
 * The IMU goes near the middle of the quad, on the top board behind the dampers, away from the motor and battery wires.
 * A cable, not a stiff plug between the boards: a plug would pass the shaking around the dampers.
-* Size of the top board: 70 x 40 mm, across the chosen frame. Another frame, another size.
+* Size of the top board: 70 x 77.5 mm, for the chosen frame. Another frame, another size.
 * Motors, ESCs and the way the battery is wired: [WIRING.md](WIRING.md). Parts: [BOM.md](BOM.md).
 
 ## Connectors

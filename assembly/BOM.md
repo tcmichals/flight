@@ -9,7 +9,9 @@ Values marked "shop" come from sellers' pages and were not measured.
 | :--- | :--- | :--- | :--- |
 | 1 | Frame, 5 inch, 30.5 x 30.5 mm holes | Buy | **TBS Source One V6, 5 inch** (owner, 2026-12-30: spare parts are easier to get than for the V5), 240 mm. The maker's drawing: [github.com/tbs-trappy/source_one](https://github.com/tbs-trappy/source_one/tree/232ccff), GPL-3.0. Sold by [TBS](https://www.team-blacksheep.com/product/tbs-source-one-v6-5inch) and many shops |
 | 2 to 4 | Spare arms for the V6 | Buy with the frame | arms break; sold in packs of two (maker's drawing). V5 arms do not fit (shop) |
-| 8 | Spacer extension M3, 20 mm, inside and outside thread | Buy with the frame | as sold it has 22 mm above the middle plate; our boards need about 35 mm with a heat sink |
+| 8 | Spacer extension M3, **10 mm**, inside and outside thread | Buy with the frame | as sold it has 22 mm above the middle plate; our boards need about 20 mm, 27 mm with a heat sink, and the camera about 35 mm at the front |
+| 4 | Standoff M2.5, 8.5 mm, with screws | Buy | hold the A7Z on the PCB; the height must match the socket |
+| 2 | Rubber damper M2, 7 mm | Buy | rear of the PCB |
 | 4 | Motor Racerstar 2205S | Have | 2 to 4 cells, 5 inch props, M3 screws (shop). KV: read it from the motor. Current up to 27.6 A (shop, for the BR2205 line) |
 | 4 | ESC Racerstar RS30A V2 | Have | 2 to 4 cells, 30 A, BLHeli_S, DShot600, no 5 V output, chip EFM8BB21 (shop) |
 | 1 | Matek FCHUB-12S V2 | Have | Matek's guide: 8 to 60 V in; 5 V 5 A; 12 V 4 A; 4 x 70 A; current sensor 440 A. 50 x 55 mm, 21 g (shop) |
@@ -57,7 +59,7 @@ Values marked "shop" come from sellers' pages and were not measured.
 | 1 | Capacitor 1000 uF, 35 V, low ESR | Buy | at the battery pads: takes the voltage peaks of the ESCs |
 | 4 | Landing legs, higher than the FCHUB with its wires | Decide | the FCHUB is under the frame (owner, 2026-12-30) |
 | 1 | Cover under the FCHUB, plastic | Decide | bare battery pads face the ground. Not carbon: it conducts |
-| 8 | M3 rubber dampers | Buy | top board; motor shaking disturbs the gyro |
+| 4 | M3 rubber dampers, about 7 mm high, and spares | Buy | top board; motor shaking disturbs the gyro |
 | 1 set | M3 screws and spacers, nylon at the boards | Buy | length after the frame |
 | 1 | **Current limiter ("smoke stopper") with XT60** | **Buy first** | a wiring fault then costs nothing |
 | 1 | Flight controller that runs INAV | Decide | the first hover plan wants the airframe flown with a normal one before ours |
