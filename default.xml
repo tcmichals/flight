@@ -35,10 +35,10 @@
            revision="316da70cb618e5e95a2719486b8189d381e49c6b"/>
   <!-- FPGA IP for small boards (Wishbone + AXI-Stream blocks, Dual-SPI host link, Studio plugin). -->
   <project name="abstractx-fpga" path="abstractx-fpga" upstream="main"
-           revision="f1e3866c786616995f592e6e6daff019a0d044f9"/>
+           revision="b1c75dad0e596fbff922df932ed0a62bdfb29a74"/>
   <!-- RP2040/RP2350-ISA PIO block, program library, and Verilator single-step debugger. -->
   <project name="pio2" path="pio2" upstream="main"
-           revision="31a549e3246c84c96616ce23f496c51d865d00fd"/>
+           revision="11831e1dcbff1e9587d8b15dec82f46e87812ea2"/>
   <!-- Pico 2 offload firmware ([SPEC-FLIGHT-12]). -->
   <project name="abstractx-pico2-offload" path="abstractx-pico2-offload" upstream="main"
            revision="7af6c4b802f624b87ef022fe68679f5eaa064865"/>
